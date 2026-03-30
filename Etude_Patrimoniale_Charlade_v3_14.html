@@ -1,0 +1,2230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Étude Patrimoniale — Charlade Conseil & Patrimoine</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@7.8.2/build/index.js"></script>
+<style>
+:root{
+  --tc:#A0522D;--tc-dark:#7A3B1E;--or:#C9A96E;--or-light:#E8D5B0;
+  --beige:#F7F0E6;--beige2:#EFE5D5;--cream:#FFFEF9;
+  --text:#2A2A2A;--text-mid:#6B5B4E;--text-light:#A09080;
+  --border:#E0D5C5;--white:#FFFFFF;--shadow:rgba(160,82,45,.10);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Jost',sans-serif;font-size:14px;color:var(--text);background:var(--beige);min-height:100vh}
+
+/* ── MODAL CONFIG ── */
+#config-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#config-modal{background:var(--cream);border-radius:8px;padding:40px;width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3);cursor:default;position:relative;z-index:100000}
+#config-modal h2{font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--tc);margin-bottom:6px}
+#config-modal p{font-size:13px;color:var(--text-light);margin-bottom:28px;font-style:italic}
+.config-section{margin-bottom:24px}
+.config-section-title{font-size:11px;letter-spacing:.10em;text-transform:uppercase;color:var(--tc);font-weight:600;margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.config-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.config-grid.single{grid-template-columns:1fr}
+.config-btn-row{display:flex;gap:12px;margin-top:28px;justify-content:flex-end}
+.btn-primary{padding:10px 24px;background:var(--tc);color:#fff;border:none;border-radius:4px;font-family:'Jost',sans-serif;font-size:13px;font-weight:600;cursor:pointer}
+.btn-primary:hover{background:var(--tc-dark)}
+.btn-secondary{padding:10px 24px;background:transparent;color:var(--text-mid);border:1px solid var(--border);border-radius:4px;font-family:'Jost',sans-serif;font-size:13px;cursor:pointer}
+
+/* ── TOOLBAR ── */
+#toolbar{position:fixed;top:0;left:0;right:0;z-index:1000;background:var(--tc-dark);display:flex;align-items:center;gap:6px;padding:0 16px;height:52px;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+#toolbar .brand{font-family:'Cormorant Garamond',serif;font-size:14px;color:var(--or-light);letter-spacing:.06em;margin-right:10px;white-space:nowrap}
+.tb-btn{display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:3px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-family:'Jost',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:background .15s;white-space:nowrap}
+.tb-btn:hover{background:rgba(255,255,255,.18)}
+.tb-btn.primary{background:var(--or);border-color:var(--or);color:var(--tc-dark);font-weight:600}
+.tb-btn.primary:hover{background:var(--or-light)}
+.tb-btn:disabled{opacity:.5;cursor:not-allowed}
+.tb-sep{width:1px;height:28px;background:rgba(255,255,255,.2);margin:0 3px}
+.tb-spacer{flex:1}
+#save-indicator{font-size:11px;color:rgba(255,255,255,.5);font-style:italic}
+
+/* ── SIDENAV ── */
+#sidenav{position:fixed;top:52px;left:0;bottom:0;width:210px;background:var(--cream);border-right:1px solid var(--border);overflow-y:auto;z-index:900;padding:20px 0 40px}
+.nav-label{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-light);padding:0 18px 6px;margin-top:14px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;cursor:pointer;transition:background .12s;font-size:12.5px;color:var(--text-mid);border-left:3px solid transparent}
+.nav-item:hover{background:var(--beige);color:var(--tc)}
+.nav-item.active{background:var(--beige);color:var(--tc);border-left-color:var(--tc);font-weight:600}
+.nav-num{width:22px;height:22px;border-radius:50%;background:var(--beige2);color:var(--tc);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nav-item.active .nav-num{background:var(--tc);color:#fff}
+
+/* ── MAIN ── */
+#main{margin-left:210px;margin-top:52px;padding:36px 44px 80px;max-width:1080px}
+.section{display:none}.section.active{display:block}
+
+/* ── TYPO ── */
+.section-header{display:flex;align-items:center;gap:14px;margin-bottom:24px;padding-bottom:12px;border-bottom:2px solid var(--or-light)}
+.section-num-big{width:40px;height:40px;border-radius:50%;background:var(--tc);color:#fff;font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.section-title-text{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:var(--tc)}
+.subsection-title{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--tc);margin:28px 0 12px;padding-left:10px;border-left:3px solid var(--or)}
+
+/* ── FIELDS ── */
+.fields-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:8px}
+.fields-grid.three{grid-template-columns:1fr 1fr 1fr}
+.fields-grid.four{grid-template-columns:1fr 1fr 1fr 1fr}
+.fields-grid.single{grid-template-columns:1fr}
+.field-group{display:flex;flex-direction:column;gap:5px}
+.field-label{font-size:10px;letter-spacing:.10em;text-transform:uppercase;color:var(--text-mid);font-weight:600}
+.field-input,.field-select,.field-textarea{width:100%;padding:9px 12px;background:var(--white);border:1px solid var(--border);border-radius:3px;font-family:'Jost',sans-serif;font-size:13.5px;color:var(--text);transition:border-color .15s;outline:none}
+.field-input:focus,.field-select:focus,.field-textarea:focus{border-color:var(--or);box-shadow:0 0 0 3px rgba(201,169,110,.15)}
+.field-textarea{min-height:80px;resize:vertical;line-height:1.6}
+.field-textarea.tall{min-height:120px}
+
+/* ── TABLES ── */
+.data-table{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:13px}
+.data-table th{background:var(--tc);color:#fff;padding:9px 10px;text-align:left;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.data-table th.center{text-align:center}
+.data-table td{padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+.data-table tr:nth-child(even) td{background:var(--beige)}
+.data-table .total-row td{background:var(--tc)!important;color:#fff;font-weight:700}
+.data-table td input[type=text],.data-table td input[type=number],.data-table td select{width:100%;border:none;background:transparent;font-family:'Jost',sans-serif;font-size:13px;color:var(--text);outline:none}
+.data-table td input:focus,.data-table td select:focus{background:rgba(201,169,110,.12);border-radius:2px;padding:2px 4px}
+.data-table .total-row td input{color:#fff;font-weight:700}
+td.num{text-align:right}
+td.center{text-align:center}
+.btn-add-row{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:6px 14px;background:var(--beige);border:1px dashed var(--or);border-radius:3px;color:var(--tc);font-size:12px;font-weight:600;cursor:pointer}
+.btn-add-row:hover{background:var(--or-light)}
+.btn-del-row{background:none;border:none;cursor:pointer;color:var(--text-light);font-size:16px;padding:0 4px;line-height:1}
+.btn-del-row:hover{color:#c0392b}
+
+/* ── NARRATIVE ── */
+.narrative-block{background:var(--beige);border:1px solid var(--border);border-left:4px solid var(--tc);border-radius:0 4px 4px 0;overflow:hidden;margin-bottom:14px}
+.narrative-block .nb-header{background:var(--beige2);padding:8px 14px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tc)}
+.narrative-block textarea{width:100%;min-height:80px;padding:12px 14px;border:none;background:transparent;font-family:'Jost',sans-serif;font-size:13.5px;color:var(--text);line-height:1.7;resize:vertical;outline:none}
+
+/* ── PRODUIT FICHE ── */
+.fiche-produit{background:var(--white);border:1px solid var(--or-light);border-left:4px solid var(--or);border-radius:0 6px 6px 0;padding:14px 18px;margin:6px 0 14px;font-size:12.5px;line-height:1.8;color:var(--text-mid)}
+.fiche-produit .fp-title{font-weight:700;color:var(--tc);font-size:13px;margin-bottom:6px}
+.fiche-edit-btn{font-size:11px;color:var(--or);background:none;border:1px solid var(--or-light);border-radius:3px;padding:2px 8px;cursor:pointer;margin-left:8px;font-family:'Jost',sans-serif}
+.fiche-edit-btn:hover{background:var(--or-light)}
+
+/* ── KPI ── */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.kpi-card{background:var(--white);border:1px solid var(--border);border-radius:6px;padding:14px 16px;border-top:3px solid var(--or)}
+.kpi-card.highlight{border-top-color:var(--tc);background:var(--beige)}
+.kpi-label{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-light);margin-bottom:5px}
+.kpi-value{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--tc)}
+.kpi-value.negative{color:#C0392B}
+
+/* ── CHARTS ── */
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
+.chart-card{background:var(--white);border:1px solid var(--border);border-radius:6px;padding:16px;text-align:center}
+.chart-card .chart-title{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;color:var(--tc);margin-bottom:12px}
+.chart-card canvas{max-height:160px}
+
+/* ── PATRIMOINE NET ── */
+.patrimoine-net-box{background:linear-gradient(135deg,var(--tc) 0%,var(--tc-dark) 100%);border-radius:6px;padding:20px 26px;color:#fff;display:flex;align-items:center;justify-content:space-between;margin:14px 0}
+.pn-label{font-size:11px;letter-spacing:.10em;text-transform:uppercase;opacity:.75;margin-bottom:3px}
+.pn-value{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:600}
+
+/* ── SUCCESSORAL ── */
+.successoral-generated{background:var(--white);border:1px solid var(--or);border-left:5px solid var(--tc);border-radius:0 6px 6px 0;padding:16px 20px;margin-bottom:14px;position:relative}
+.sg-badge{position:absolute;top:-10px;right:14px;background:var(--tc);color:#fff;font-size:9px;letter-spacing:.10em;text-transform:uppercase;padding:3px 10px;border-radius:20px}
+.successoral-generated p{font-size:13px;line-height:1.8;color:var(--text);margin-bottom:8px}
+.successoral-generated strong{color:var(--tc)}
+.alert-box{background:#FFF3E0;border:1px solid #FFB74D;border-radius:4px;padding:10px 14px;font-size:12.5px;color:#7A4A00;margin-top:8px}
+
+/* ── OPTIONS GRID ── */
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.option-row{display:flex;align-items:flex-start;gap:10px;background:var(--white);border:1px solid var(--border);border-radius:4px;padding:10px 12px;cursor:pointer}
+.option-row:hover{border-color:var(--or)}
+.option-row input[type=checkbox]{margin-top:2px;accent-color:var(--tc);width:15px;height:15px;flex-shrink:0}
+.option-label{font-size:13px;color:var(--text);font-weight:500}
+.option-desc{font-size:11px;color:var(--text-light);margin-top:2px}
+
+/* ── PROJETS DE VIE ── */
+.projet-card{background:var(--white);border:1px solid var(--border);border-radius:6px;padding:16px 18px;margin-bottom:10px;display:grid;grid-template-columns:2fr 1fr 1fr 1fr 36px;gap:12px;align-items:center}
+.projet-card .field-label{font-size:9px}
+
+/* ── PRECO ── */
+.preco-section{background:var(--white);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:10px}
+.preco-header{background:var(--beige2);padding:11px 16px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.preco-header:hover{background:var(--or-light)}
+.preco-num{width:26px;height:26px;border-radius:50%;background:var(--tc);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.preco-name{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--tc);flex:1}
+.preco-toggle{font-size:16px;color:var(--text-light);transition:transform .2s}
+.preco-toggle.open{transform:rotate(180deg)}
+.preco-body{padding:18px;display:none}
+.preco-body.open{display:block}
+.preco-text-auto{background:var(--beige);border:1px solid var(--or-light);border-left:4px solid var(--or);padding:12px 14px;border-radius:0 4px 4px 0;font-size:12.5px;color:var(--text-mid);line-height:1.8;margin-bottom:14px}
+.preco-text-auto strong{color:var(--tc)}
+
+/* ── SYNTHÈSE AVOIRS/PROJETS/PRECOS ── */
+.synthese-table{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:12.5px}
+.synthese-table th{background:var(--tc);color:#fff;padding:10px 12px;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;text-align:left}
+.synthese-table td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+.synthese-table tr:nth-child(even) td{background:var(--beige)}
+.synthese-table .total-row td{background:var(--tc-dark)!important;color:#fff;font-weight:700}
+.synthese-col-head{background:var(--beige2)!important;font-weight:600;color:var(--tc);font-style:italic}
+
+/* ── ARBRE GÉNÉALOGIQUE ── */
+.tree-container{background:var(--white);border:1px solid var(--border);border-radius:6px;padding:20px;margin-bottom:14px;overflow-x:auto}
+.tree-svg{min-width:500px}
+
+/* ── SIGNATURES ── */
+.signatures-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px}
+.sig-box{border:1px solid var(--border);border-radius:6px;padding:16px 20px;background:var(--white)}
+.sig-name{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--tc);margin-bottom:2px}
+.sig-role{font-size:12px;color:var(--text-light);margin-bottom:14px}
+.sig-line{border-top:1px dashed var(--border);padding-top:6px;margin-top:50px}
+.sig-line-label{font-size:11px;color:var(--text-light)}
+
+/* ── COVER PAGE ── */
+.cover-card{background:var(--white);border:1px solid var(--border);border-radius:8px;overflow:hidden;max-width:640px;margin:0 auto;box-shadow:0 8px 40px var(--shadow)}
+.cover-top{background:linear-gradient(145deg,var(--tc) 0%,var(--tc-dark) 100%);padding:40px 44px 32px;position:relative}
+.cover-top::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--or)}
+.cover-tag{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:8px}
+.cover-title{font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:300;color:#fff;line-height:1.05;margin-bottom:6px}
+.cover-subtitle{font-size:13px;color:rgba(255,255,255,.65);font-style:italic;font-family:'Cormorant Garamond',serif}
+.cover-body{padding:30px 44px}
+.cover-intro{margin-top:22px;padding:16px 20px;background:var(--beige);border-left:3px solid var(--or);font-size:13px;color:var(--text-mid);line-height:1.8;font-family:'Cormorant Garamond',serif;font-style:italic}
+
+.info-note{background:var(--beige);border:1px solid var(--or-light);border-radius:4px;padding:9px 13px;font-size:12px;color:var(--text-mid);margin-bottom:14px;font-style:italic}
+
+/* ── IMPRESSION ── */
+@media print {
+  #toolbar,#sidenav,#config-overlay{display:none!important}
+  #main{margin:0!important;padding:14px!important;max-width:100%!important}
+  .section{display:block!important;page-break-after:always}
+  .section:last-child{page-break-after:avoid}
+  .preco-body{display:block!important}
+  body{background:#fff!important}
+  .cover-card{box-shadow:none!important;max-width:100%!important}
+  .btn-add-row,.btn-del-row,.preco-toggle,.fiche-edit-btn{display:none!important}
+  tr:has(input[value=""]):not(.total-row){display:none}
+  .option-row:not(:has(input:checked)){display:none!important}
+  .preco-section:not(.active-preco){display:none!important}
+  input,select,textarea{border:none!important;background:transparent!important;-webkit-appearance:none}
+  .field-input,.field-select{border-bottom:1px solid #ccc!important;border-radius:0!important;padding:3px 0!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ MODAL CONFIG CABINET ══ -->
+<div id="config-overlay" style="display:none">
+  <div id="config-modal">
+    <h2>Configuration du cabinet</h2>
+    <p>Ces informations apparaîtront sur tous vos documents. Elles sont sauvegardées dans votre navigateur.</p>
+    <div class="config-section">
+      <div class="config-section-title">Identité du cabinet</div>
+      <div class="config-grid">
+        <div class="field-group"><label class="field-label">Nom du cabinet</label><input class="field-input" id="cfg-cabinet" type="text" placeholder="Ex. : Charlade Conseil & Patrimoine"></div>
+        <div class="field-group"><label class="field-label">Nom du conseiller / de la conseillère</label><input class="field-input" id="cfg-conseiller" type="text" placeholder="Ex. : Coralie CHARLADE"></div>
+        <div class="field-group"><label class="field-label">Adresse</label><input class="field-input" id="cfg-adresse" type="text" placeholder="Ex. : 12 rue des Lilas"></div>
+        <div class="field-group"><label class="field-label">Code postal / Ville</label><input class="field-input" id="cfg-ville" type="text" placeholder="Ex. : 31000 Toulouse"></div>
+        <div class="field-group"><label class="field-label">Email</label><input class="field-input" id="cfg-email" type="email" placeholder="contact@cabinet.fr"></div>
+        <div class="field-group"><label class="field-label">Téléphone</label><input class="field-input" id="cfg-tel" type="tel" placeholder="+33 6 00 00 00 00"></div>
+        <div class="field-group"><label class="field-label">Site web</label><input class="field-input" id="cfg-site" type="text" placeholder="www.cabinet.fr"></div>
+        <div class="field-group"><label class="field-label">SIRET</label><input class="field-input" id="cfg-siret" type="text" placeholder="000 000 000 00000"></div>
+      </div>
+    </div>
+    <div class="config-section">
+      <div class="config-section-title">Habilitations & mentions légales</div>
+      <div class="config-grid">
+        <div class="field-group"><label class="field-label">Habilitations (séparées par des virgules)</label><input class="field-input" id="cfg-habilitations" type="text" placeholder="Ex. : MIOBSP, MIA, CIF, CJA"></div>
+        <div class="field-group"><label class="field-label">Organisme de tutelle / ORIAS</label><input class="field-input" id="cfg-orias" type="text" placeholder="Ex. : ORIAS n° 00 000 000"></div>
+      </div>
+      <div class="field-group" style="margin-top:12px"><label class="field-label">Mentions légales pied de page</label><textarea class="field-textarea" id="cfg-mentions" placeholder="Ex. : Société immatriculée sous le n° SIRET... — Exercice sous le contrôle de l'ACPR..."></textarea></div>
+    </div>
+    <div class="config-btn-row">
+      <button class="btn-secondary" onclick="fermerConfig()">Passer pour l'instant</button>
+      <button class="btn-primary" onclick="sauvegarderConfig()">Enregistrer la configuration</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOOLBAR ══ -->
+<div id="toolbar">
+  <span class="brand" id="tb-brand">Charlade Conseil & Patrimoine</span>
+  <div class="tb-sep"></div>
+  <button class="tb-btn primary" onclick="genererTout()">⚡ Générer</button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" onclick="sauvegarder()">💾 Sauvegarder</button>
+  <button class="tb-btn" onclick="charger()">📂 Ouvrir</button>
+  <button class="tb-btn" onclick="nouveauDossier()">＋ Nouveau</button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" onclick="exporterWord()" id="btn-word">📄 Exporter Word</button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" onclick="ouvrirConfig()" style="opacity:.7">⚙ Cabinet</button>
+  <div class="tb-spacer"></div>
+  <span id="save-indicator">Non enregistré</span>
+</div>
+
+<!-- ══ SIDENAV ══ -->
+<nav id="sidenav">
+  <div class="nav-label">Document</div>
+  <div class="nav-item active" onclick="showSection('cover',this)"><div class="nav-num">✦</div>Page de garde</div>
+  <div class="nav-label">Analyse</div>
+  <div class="nav-item" onclick="showSection('s1',this)"><div class="nav-num">1</div>Situation familiale</div>
+  <div class="nav-item" onclick="showSection('s2',this)"><div class="nav-num">2</div>Revenus & Charges</div>
+  <div class="nav-item" onclick="showSection('s3',this)"><div class="nav-num">3</div>Bilan patrimonial</div>
+  <div class="nav-item" onclick="showSection('s4',this)"><div class="nav-num">4</div>Objectifs & Projets</div>
+  <div class="nav-item" onclick="showSection('s5',this)"><div class="nav-num">5</div>Bilan successoral</div>
+  <div class="nav-label">Stratégie</div>
+  <div class="nav-item" onclick="showSection('s6',this)"><div class="nav-num">6</div>Préconisations</div>
+  <div class="nav-item" onclick="showSection('s7',this)"><div class="nav-num">7</div>Synthèse</div>
+</nav>
+
+<!-- ══ MAIN ══ -->
+<div id="main">
+
+<!-- PAGE DE GARDE -->
+<div id="cover" class="section active">
+  <div class="cover-card">
+    <div class="cover-top">
+      <div class="cover-tag" id="cv-brand-disp">Charlade Conseil & Patrimoine</div>
+      <div class="cover-title">Étude<br>Patrimoniale</div>
+      <div class="cover-subtitle">Analyse & Stratégie Personnalisées</div>
+    </div>
+    <div class="cover-body">
+      <div class="fields-grid">
+        <div class="field-group"><label class="field-label">Civilité</label><select class="field-select" id="cv-civ"><option value="">—</option><option>Madame</option><option>Monsieur</option></select></div>
+        <div class="field-group"><label class="field-label">Prénom</label><input class="field-input" id="cv-prenom" type="text" oninput="syncNom()"></div>
+        <div class="field-group"><label class="field-label">Nom</label><input class="field-input" id="cv-nom" type="text" oninput="syncNom()"></div>
+        <div class="field-group"><label class="field-label">Date de l'étude</label><input class="field-input" id="cv-date" type="date"></div>
+      </div>
+      <div class="cover-intro">L'étude qui vous est présentée a été établie sur la base des informations que vous avez eu la gentillesse de me confier. Elle met en évidence votre situation patrimoniale dans sa globalité et vous soumet des préconisations adaptées à vos objectifs.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 1 -->
+<div id="s1" class="section">
+  <div class="section-header"><div class="section-num-big">1</div><div class="section-title-text">Situation Personnelle & Familiale</div></div>
+
+  <div class="subsection-title">Client(e)</div>
+  <div class="fields-grid four">
+    <div class="field-group"><label class="field-label">Civilité</label><select class="field-select" id="s1-civ" onchange="syncNom()"><option value="">—</option><option>Madame</option><option>Monsieur</option></select></div>
+    <div class="field-group"><label class="field-label">Nom</label><input class="field-input" id="s1-nom" type="text" oninput="autoMaj(this);syncNom()"></div>
+    <div class="field-group"><label class="field-label">Prénom</label><input class="field-input" id="s1-prenom" type="text" oninput="autoMaj(this);syncNom()"></div>
+    <div class="field-group"><label class="field-label">Date de naissance</label><input class="field-input" id="s1-ddn" type="date"></div>
+  </div>
+  <div class="fields-grid">
+    <div class="field-group"><label class="field-label">Nationalité</label><input class="field-input" id="s1-nat" type="text" placeholder="Ex. : Française" oninput="autoMaj(this)"></div>
+    <div class="field-group"><label class="field-label">Résidence fiscale</label><input class="field-input" id="s1-resfiscale" type="text" placeholder="Ex. : France, Singapour..." oninput="autoMaj(this)"></div>
+    <div class="field-group"><label class="field-label">Profession</label><input class="field-input" id="s1-pro" type="text" oninput="autoMaj(this)"></div>
+    <div class="field-group"><label class="field-label">Email</label><input class="field-input" id="s1-email" type="email"></div>
+    <div class="field-group"><label class="field-label">Téléphone</label><input class="field-input" id="s1-tel" type="tel"></div>
+  </div>
+  <div class="fields-grid three">
+    <div class="field-group"><label class="field-label">Adresse</label><input class="field-input" id="s1-adresse" type="text"></div>
+    <div class="field-group"><label class="field-label">Complément d'adresse</label><input class="field-input" id="s1-adresse2" type="text"></div>
+    <div class="field-group"><label class="field-label">Code postal</label><input class="field-input" id="s1-cp" type="text"></div>
+  </div>
+  <div class="fields-grid">
+    <div class="field-group"><label class="field-label">Ville</label><input class="field-input" id="s1-ville" type="text" oninput="autoMaj(this)"></div>
+    <div class="field-group"><label class="field-label">Pays</label><input class="field-input" id="s1-pays" type="text" placeholder="Ex. : France" oninput="autoMaj(this)"></div>
+  </div>
+
+  <div class="subsection-title">Situation familiale</div>
+  <div class="fields-grid">
+    <div class="field-group"><label class="field-label">Situation maritale</label>
+      <select class="field-select" id="s1-situation" onchange="onSituationChange()">
+        <option value="">—</option><option value="celibataire">Célibataire</option><option value="marie">Marié(e)</option><option value="pacse">Pacsé(e)</option><option value="concubin">En concubinage</option><option value="divorce">Divorcé(e)</option><option value="veuf">Veuf / Veuve</option>
+      </select>
+    </div>
+    <div class="field-group" id="regime-field" style="display:none"><label class="field-label">Régime matrimonial / Pacs</label>
+      <select class="field-select" id="s1-regime" onchange="genererSuccessoral()">
+        <option value="">—</option>
+        <option value="cra">Communauté réduite aux acquêts</option>
+        <option value="sep">Séparation de biens</option>
+        <option value="cu">Communauté universelle</option>
+        <option value="part">Participation aux acquêts</option>
+        <option value="pacs-sep">Pacs — Séparation de biens (défaut)</option>
+        <option value="pacs-ind">Pacs — Indivision</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="conjoint-section" style="display:none">
+    <div class="subsection-title">Conjoint / Partenaire</div>
+    <div class="fields-grid four">
+      <div class="field-group"><label class="field-label">Civilité</label><select class="field-select" id="s1-cj-civ"><option value="">—</option><option>Madame</option><option>Monsieur</option></select></div>
+      <div class="field-group"><label class="field-label">Nom</label><input class="field-input" id="s1-cj-nom" type="text" oninput="autoMaj(this);genererSuccessoral()"></div>
+      <div class="field-group"><label class="field-label">Prénom</label><input class="field-input" id="s1-cj-prenom" type="text" oninput="autoMaj(this);genererSuccessoral()"></div>
+      <div class="field-group"><label class="field-label">Date de naissance</label><input class="field-input" id="s1-cj-ddn" type="date"></div>
+    </div>
+    <div class="fields-grid">
+      <div class="field-group"><label class="field-label">Profession</label><input class="field-input" id="s1-cj-pro" type="text" oninput="autoMaj(this)"></div>
+      <div class="field-group"><label class="field-label">Nationalité</label><input class="field-input" id="s1-cj-nat" type="text" oninput="autoMaj(this)"></div>
+    </div>
+  </div>
+
+  <div class="fields-grid" style="margin-top:16px">
+    <div class="field-group"><label class="field-label">Nombre d'enfants</label>
+      <select class="field-select" id="s1-nb-enfants" onchange="onEnfantsChange()">
+        <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+      </select>
+    </div>
+    <div class="field-group"><label class="field-label">Autres personnes à charge</label><input class="field-input" id="s1-charge" type="text"></div>
+  </div>
+  <div id="enfants-grid" class="fields-grid" style="display:none;margin-top:8px"></div>
+
+  <div class="subsection-title">Liens familiaux</div>
+  <div class="fields-grid">
+    <div class="field-group"><label class="field-label">Père (prénom, nom, âge)</label><input class="field-input" id="s1-pere" type="text" oninput="updateArbre()"></div>
+    <div class="field-group"><label class="field-label">Mère (prénom, nom, âge)</label><input class="field-input" id="s1-mere" type="text" oninput="updateArbre()"></div>
+    <div class="field-group"><label class="field-label">Frères & sœurs</label><input class="field-input" id="s1-fratrie" type="text" placeholder="Ex. : Julie (38 ans), Marc (42 ans)" oninput="updateArbre()"></div>
+    <div class="field-group"><label class="field-label">Autres héritiers potentiels</label><input class="field-input" id="s1-autres-heritiers" type="text"></div>
+  </div>
+
+  <div class="subsection-title">Arbre généalogique</div>
+  <div class="tree-container"><svg id="arbre-svg" class="tree-svg" height="220"></svg></div>
+
+  <div class="narrative-block"><div class="nb-header">Observations</div><textarea id="s1-obs" placeholder="Situation particulière, projet de mariage, divorce en cours, enfants de différentes unions..."></textarea></div>
+</div>
+
+<!-- SECTION 2 -->
+<div id="s2" class="section">
+  <div class="section-header"><div class="section-num-big">2</div><div class="section-title-text">Revenus, Charges & Capacité d'Action</div></div>
+  <div class="info-note">Tous les montants sont <strong>annuels</strong>. Les revenus locatifs sont pris à <strong>70 %</strong> pour le calcul de la capacité d'emprunt (règles HCSF).</div>
+
+  <div class="subsection-title">Revenus annuels nets</div>
+  <table class="data-table">
+    <thead><tr><th>Source de revenu</th><th>Titulaire</th><th class="center">Montant annuel (€)</th><th class="center">Locatif ?</th><th></th></tr></thead>
+    <tbody id="tbody-revenus"></tbody>
+    <tfoot><tr class="total-row"><td colspan="2"><strong>TOTAL REVENUS ANNUELS NETS</strong></td><td class="num"><strong id="total-revenus">0 €</strong></td><td colspan="2"></td></tr></tfoot>
+  </table>
+  <button class="btn-add-row" onclick="addRevenuRow()">＋ Ajouter une source de revenu</button>
+
+  <div class="subsection-title" style="margin-top:22px">Charges annuelles</div>
+  <table class="data-table">
+    <thead><tr><th>Poste de charge</th><th class="center">Montant annuel (€)</th><th></th></tr></thead>
+    <tbody id="tbody-charges"></tbody>
+    <tfoot><tr class="total-row"><td><strong>TOTAL CHARGES ANNUELLES</strong></td><td class="num"><strong id="total-charges">0 €</strong></td><td></td></tr></tfoot>
+  </table>
+  <button class="btn-add-row" onclick="addChargeRow()">＋ Ajouter une charge</button>
+
+  <div class="kpi-row" style="margin-top:18px">
+    <div class="kpi-card"><div class="kpi-label">Revenus annuels nets</div><div class="kpi-value" id="kpi-rev-an">0 €</div></div>
+    <div class="kpi-card"><div class="kpi-label">Revenus mensuels nets</div><div class="kpi-value" id="kpi-rev-m">0 €</div></div>
+    <div class="kpi-card"><div class="kpi-label">Charges annuelles</div><div class="kpi-value" id="kpi-ch">0 €</div></div>
+    <div class="kpi-card highlight"><div class="kpi-label">Capacité d'épargne annuelle</div><div class="kpi-value" id="kpi-epargne">0 €</div></div>
+  </div>
+
+  <div class="subsection-title">Capacité d'emprunt</div>
+  <div class="info-note">35 % des revenus pondérés (locatifs à 70 %) − mensualités en cours. Indicatif selon règles françaises.</div>
+  <div class="fields-grid">
+    <div class="kpi-card"><div class="kpi-label">Revenus pondérés / mois</div><div class="kpi-value" id="kpi-pond">0 €</div></div>
+    <div class="kpi-card highlight"><div class="kpi-label">Capacité d'emprunt résiduelle / mois</div><div class="kpi-value" id="kpi-cap-emprunt">0 €</div></div>
+  </div>
+  <div class="fields-grid" style="margin-top:12px">
+    <div class="field-group"><label class="field-label">Mensualités de crédits en cours (€/mois)</label><input class="field-input" id="s2-mensualites" type="number" placeholder="0" oninput="calcCapEmprunt()"></div>
+    <div class="field-group"><label class="field-label">Capacité après fin des crédits</label><input class="field-input" id="s2-cap2" type="text" placeholder="Ex. : 1 200 € / mois"></div>
+  </div>
+
+  <div class="subsection-title">Fiscalité</div>
+  <div class="fields-grid">
+    <div class="field-group"><label class="field-label">TMI</label><select class="field-select" id="s2-tmi"><option value="">—</option><option>0 %</option><option>11 %</option><option>30 %</option><option>41 %</option><option>45 %</option></select></div>
+    <div class="field-group"><label class="field-label">Revenu fiscal de référence (N-1)</label><input class="field-input" id="s2-rfr" type="text"></div>
+    <div class="field-group"><label class="field-label">Nombre de parts fiscales</label><input class="field-input" id="s2-parts" type="text"></div>
+    <div class="field-group"><label class="field-label">IR payé (N-1)</label><input class="field-input" id="s2-ir" type="text"></div>
+    <div class="field-group"><label class="field-label">IFI ?</label><select class="field-select" id="s2-ifi"><option value="non">Non</option><option value="oui">Oui</option></select></div>
+    <div class="field-group"><label class="field-label">Réductions / crédits d'impôt</label><input class="field-input" id="s2-reduc" type="text"></div>
+  </div>
+  <div class="narrative-block"><div class="nb-header">Observations</div><textarea id="s2-obs" placeholder="Variation de revenus prévisible, fin de crédit imminente, optimisation possible..."></textarea></div>
+</div>
+
+<!-- SECTION 3 -->
+<div id="s3" class="section">
+  <div class="section-header"><div class="section-num-big">3</div><div class="section-title-text">Bilan Patrimonial</div></div>
+  <div class="info-note">Les colonnes s'adaptent selon le régime : <strong id="col-regime-info">Client — Conjoint — Total</strong>. Utilisez ＋ pour ajouter autant de lignes que nécessaire.</div>
+
+  <div class="subsection-title">Actifs</div>
+  <div style="overflow-x:auto">
+  <table class="data-table" id="table-actifs">
+    <thead id="thead-actifs">
+      <tr>
+        <th style="min-width:180px">Type de bien</th>
+        <th style="min-width:120px" id="th-cl">Client(e)</th>
+        <th style="min-width:120px" id="th-cj">Conjoint(e)</th>
+        <th style="min-width:120px" id="th-com">Communauté / Indivis</th>
+        <th style="min-width:90px" class="center">Total (€)</th>
+        <th style="min-width:80px">Détention</th>
+        <th>Remarques</th>
+        <th style="width:30px"></th>
+      </tr>
+    </thead>
+    <tbody id="tbody-actifs"></tbody>
+    <tfoot><tr class="total-row">
+      <td><strong>TOTAL ACTIF BRUT</strong></td>
+      <td class="num"><strong id="tot-actif-cl">0 €</strong></td>
+      <td class="num"><strong id="tot-actif-cj">0 €</strong></td>
+      <td class="num"><strong id="tot-actif-com">0 €</strong></td>
+      <td class="num"><strong id="tot-actif">0 €</strong></td>
+      <td colspan="3"></td>
+    </tr></tfoot>
+  </table>
+  </div>
+  <button class="btn-add-row" onclick="addActifRow()">＋ Ajouter un bien</button>
+  <div id="fiches-actifs" style="margin-top:10px"></div>
+
+  <div class="subsection-title">Passifs</div>
+  <table class="data-table">
+    <thead><tr><th>Désignation</th><th>Titulaire</th><th class="center">Échéance/an (€)</th><th class="center">Capital restant dû (€)</th><th class="center">Date d'échéance</th><th></th></tr></thead>
+    <tbody id="tbody-passifs"></tbody>
+    <tfoot><tr class="total-row"><td colspan="3"><strong>TOTAL PASSIF</strong></td><td class="num"><strong id="tot-passif">0 €</strong></td><td colspan="2"></td></tr></tfoot>
+  </table>
+  <button class="btn-add-row" onclick="addPassifRow()">＋ Ajouter un crédit</button>
+
+  <div class="patrimoine-net-box">
+    <div><div class="pn-label">Patrimoine Net</div><div class="pn-value" id="pn-value">0 €</div><div style="font-size:11px;opacity:.6;margin-top:3px">Actif brut − Total passif</div></div>
+    <div style="text-align:right">
+      <div class="pn-label">Actif brut</div><div style="font-size:20px;font-family:'Cormorant Garamond',serif;font-weight:600" id="pn-actif">0 €</div>
+      <div class="pn-label" style="margin-top:6px">Total passif</div><div style="font-size:20px;font-family:'Cormorant Garamond',serif;font-weight:600" id="pn-passif">0 €</div>
+    </div>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-card"><div class="chart-title">Répartition du patrimoine</div><canvas id="chart-patrimoine"></canvas></div>
+    <div class="chart-card"><div class="chart-title">Client / Conjoint / Communauté</div><canvas id="chart-repartition"></canvas></div>
+  </div>
+
+  <div class="narrative-block"><div class="nb-header">Observations</div><textarea id="s3-obs" placeholder="Patrimoine concentré sur l'immobilier, sous-capitalisation en épargne, opportunité de diversification..."></textarea></div>
+</div>
+
+<!-- SECTION 4 -->
+<div id="s4" class="section">
+  <div class="section-header"><div class="section-num-big">4</div><div class="section-title-text">Objectifs & Projets de Vie</div></div>
+
+  <div class="subsection-title">Profil investisseur</div>
+  <div class="fields-grid three">
+    <div class="field-group"><label class="field-label">Horizon de placement</label><select class="field-select" id="s4-horizon"><option value="">—</option><option>Court terme (&lt; 3 ans)</option><option>Moyen terme (3 à 8 ans)</option><option>Long terme (&gt; 8 ans)</option><option>Mixte</option></select></div>
+    <div class="field-group"><label class="field-label">Profil de risque</label><select class="field-select" id="s4-risque"><option value="">—</option><option>Prudent</option><option>Équilibré prudent</option><option>Équilibré</option><option>Dynamique</option><option>Offensif</option></select></div>
+    <div class="field-group"><label class="field-label">Expérience en placements</label><select class="field-select" id="s4-exp"><option value="">—</option><option>Débutant</option><option>Intermédiaire</option><option>Confirmé</option></select></div>
+  </div>
+
+  <div class="subsection-title">Retraite</div>
+  <div class="fields-grid">
+    <div class="field-group"><label class="field-label">Âge souhaité</label><input class="field-input" id="s4-age-ret" type="text"></div>
+    <div class="field-group"><label class="field-label">Revenus souhaités</label><input class="field-input" id="s4-rev-ret" type="text" placeholder="Ex. : 3 000 € / mois"></div>
+    <div class="field-group"><label class="field-label">Retraite estimée (régimes obligatoires)</label><input class="field-input" id="s4-ret-estime" type="text" placeholder="Ex. : 1 400 € / mois"></div>
+    <div class="field-group"><label class="field-label">Déficit à combler</label><input class="field-input" id="s4-deficit" type="text" placeholder="Ex. : 1 600 € / mois"></div>
+  </div>
+
+  <div class="subsection-title">Grands objectifs patrimoniaux</div>
+  <div class="options-grid" id="objectifs-grid">
+    <label class="option-row"><input type="checkbox" id="obj-retraite"><div><div class="option-label">Préparer la retraite</div><div class="option-desc">PER, assurance vie, SCPI</div></div></label>
+    <label class="option-row"><input type="checkbox" id="obj-fiscalite"><div><div class="option-label">Réduire la fiscalité</div><div class="option-desc">PER, déficit foncier, immobilier</div></div></label>
+    <label class="option-row"><input type="checkbox" id="obj-patrimoine"><div><div class="option-label">Constituer un patrimoine</div><div class="option-desc">Épargne programmée, immobilier, SCPI</div></div></label>
+    <label class="option-row"><input type="checkbox" id="obj-etudes"><div><div class="option-label">Financer les études des enfants</div><div class="option-desc">Assurance vie, PEL, épargne programmée</div></div></label>
+    <label class="option-row"><input type="checkbox" id="obj-immo"><div><div class="option-label">Investir dans l'immobilier</div><div class="option-desc">Locatif, SCPI, résidence principale</div></div></label>
+    <label class="option-row"><input type="checkbox" id="obj-protection"><div><div class="option-label">Protéger la famille / conjoint</div><div class="option-desc">Prévoyance, assurance vie, testament</div></div></label>
+    <label class="option-row"><input type="checkbox" id="obj-revenu"><div><div class="option-label">Développer un revenu complémentaire</div><div class="option-desc">SCPI, locatif, rente</div></div></label>
+    <label class="option-row"><input type="checkbox" id="obj-emprunt"><div><div class="option-label">Utiliser la capacité d'emprunt</div><div class="option-desc">Effet de levier, investissement à crédit</div></div></label>
+    <label class="option-row"><input type="checkbox" id="obj-transmission"><div><div class="option-label">Préparer une transmission</div><div class="option-desc">Donation, assurance vie, démembrement</div></div></label>
+    <label class="option-row"><input type="checkbox" id="obj-precaution"><div><div class="option-label">Épargne de précaution</div><div class="option-desc">Livrets, fonds euros</div></div></label>
+    <label class="option-row"><input type="checkbox" id="obj-residence"><div><div class="option-label">Acquérir la résidence principale</div><div class="option-desc">Financement, apport, PTZ</div></div></label>
+    <label class="option-row"><input type="checkbox" id="obj-dependance"><div><div class="option-label">Anticiper la dépendance</div><div class="option-desc">Assurance dépendance, mutuelle</div></div></label>
+    <label class="option-row"><input type="checkbox" id="obj-creation"><div><div class="option-label">Créer / développer une entreprise</div><div class="option-desc">Financement, épargne salariale, TNS</div></div></label>
+    <label class="option-row"><input type="checkbox" id="obj-divorce"><div><div class="option-label">Organiser une séparation</div><div class="option-desc">Liquidation de régime, partage</div></div></label>
+  </div>
+  <button class="btn-add-row" onclick="addObjectif()">＋ Ajouter un objectif personnalisé</button>
+
+  <div class="subsection-title" style="margin-top:24px">Projets de vie</div>
+  <div class="info-note">Renseignez ici les projets concrets du client : achat de voiture, voyage, travaux, études des enfants, mariage... avec le montant et l'horizon estimé.</div>
+  <div id="projets-container"></div>
+  <button class="btn-add-row" onclick="addProjet()">＋ Ajouter un projet de vie</button>
+
+  <div class="narrative-block" style="margin-top:16px"><div class="nb-header">Observations</div><textarea id="s4-obs" placeholder="Précisions sur les projets, contraintes, priorités exprimées par le client..."></textarea></div>
+</div>
+
+<!-- SECTION 5 -->
+<div id="s5" class="section">
+  <div class="section-header"><div class="section-num-big">5</div><div class="section-title-text">Bilan Successoral</div></div>
+  <div class="info-note">Texte généré depuis la section 1. Cliquez sur <strong>⚡ Générer</strong> pour mettre à jour, puis modifiez librement.</div>
+
+  <div class="subsection-title">Situation actuelle — sans testament</div>
+  <div class="successoral-generated" id="successoral-box">
+    <div class="sg-badge">Auto-généré</div>
+    <p id="successoral-texte" style="color:var(--text-light);font-style:italic">Renseignez la section 1 puis cliquez sur ⚡ Générer.</p>
+  </div>
+
+  <div class="subsection-title">Tableau fiscal</div>
+  <table class="data-table">
+    <thead><tr><th>Héritier</th><th>Lien</th><th class="center">Abattement</th><th class="center">Taux</th></tr></thead>
+    <tbody id="tbody-heritiers"><tr><td colspan="4" style="text-align:center;color:var(--text-light);font-style:italic">Générez le bilan successoral pour remplir ce tableau.</td></tr></tbody>
+  </table>
+
+  <div class="subsection-title">Options d'optimisation</div>
+  <div class="options-grid">
+    <label class="option-row"><input type="checkbox" id="suc-testament"><div><div class="option-label">Rédiger un testament</div><div class="option-desc">Orienter la quotité disponible</div></div></label>
+    <label class="option-row"><input type="checkbox" id="suc-av"><div><div class="option-label">Clause bénéficiaire assurance vie</div><div class="option-desc">152 500 € / bénéficiaire hors succession</div></div></label>
+    <label class="option-row"><input type="checkbox" id="suc-donation"><div><div class="option-label">Donation de son vivant</div><div class="option-desc">100 000 € / enfant tous les 15 ans</div></div></label>
+    <label class="option-row"><input type="checkbox" id="suc-demembrement"><div><div class="option-label">Démembrement de propriété</div><div class="option-desc">Transmettre la NP, conserver l'US</div></div></label>
+    <label class="option-row"><input type="checkbox" id="suc-mandat"><div><div class="option-label">Mandat de protection future</div><div class="option-desc">Anticiper une éventuelle incapacité</div></div></label>
+    <label class="option-row"><input type="checkbox" id="suc-sci"><div><div class="option-label">SCI familiale</div><div class="option-desc">Organiser la transmission immobilière</div></div></label>
+  </div>
+  <div class="narrative-block"><div class="nb-header">Observations</div><textarea id="s5-obs" class="tall" placeholder="Souhait de protéger le conjoint, enfants de différentes unions, clause bénéficiaire à revoir..."></textarea></div>
+</div>
+
+<!-- SECTION 6 -->
+<div id="s6" class="section">
+  <div class="section-header"><div class="section-num-big">6</div><div class="section-title-text">Stratégie & Préconisations</div></div>
+
+  <div class="narrative-block"><div class="nb-header">Synthèse de la situation</div><textarea id="s6-synthese" class="tall" placeholder="Analyse globale : forces du patrimoine, points de vigilance, contexte particulier..."></textarea></div>
+
+  <div class="subsection-title">Sélectionnez les préconisations</div>
+  <div class="info-note">Cochez les solutions à préconiser. Le texte est modifiable directement en cliquant sur ✏ Modifier.</div>
+  <div id="precos-container"></div>
+  <button class="btn-add-row" onclick="addPrecoLibre()">＋ Ajouter une préconisation libre</button>
+
+  <div class="narrative-block" style="margin-top:22px"><div class="nb-header">Observations stratégiques</div><textarea id="s6-obs" class="tall" placeholder="Ordre de priorité, arbitrages, suites à donner, prochain rendez-vous..."></textarea></div>
+</div>
+
+<!-- SECTION 7 — SYNTHÈSE -->
+<div id="s7" class="section">
+  <div class="section-header"><div class="section-num-big">7</div><div class="section-title-text">Tableau de Synthèse</div></div>
+  <div class="info-note">Ce tableau récapitule les avoirs existants, les projets identifiés et les préconisations proposées pour vérifier la cohérence globale de la stratégie.</div>
+
+  <table class="synthese-table" id="synthese-table">
+    <thead>
+      <tr>
+        <th style="width:18%">Horizon</th>
+        <th style="width:27%">Avoirs actuels</th>
+        <th style="width:27%">Projets / Objectifs</th>
+        <th style="width:28%">Préconisations</th>
+      </tr>
+    </thead>
+    <tbody id="tbody-synthese">
+      <tr>
+        <td style="font-weight:600;color:var(--tc)">Court terme<br><span style="font-size:11px;font-weight:400;color:var(--text-light)">&lt; 3 ans</span></td>
+        <td><textarea style="width:100%;border:none;background:transparent;font-size:12px;resize:none;min-height:80px;outline:none;font-family:'Jost',sans-serif" id="syn-ct-avoirs" placeholder="Ex. : Livret A 8 000 €, CC 5 000 €..."></textarea></td>
+        <td><textarea style="width:100%;border:none;background:transparent;font-size:12px;resize:none;min-height:80px;outline:none;font-family:'Jost',sans-serif" id="syn-ct-projets" placeholder="Ex. : Épargne précaution 10 000 €..."></textarea></td>
+        <td><textarea style="width:100%;border:none;background:transparent;font-size:12px;resize:none;min-height:80px;outline:none;font-family:'Jost',sans-serif" id="syn-ct-precos" placeholder="Ex. : Compléter livret A, ouvrir LDDS..."></textarea></td>
+      </tr>
+      <tr>
+        <td style="font-weight:600;color:var(--tc)">Moyen terme<br><span style="font-size:11px;font-weight:400;color:var(--text-light)">3 à 8 ans</span></td>
+        <td><textarea style="width:100%;border:none;background:transparent;font-size:12px;resize:none;min-height:80px;outline:none;font-family:'Jost',sans-serif" id="syn-mt-avoirs" placeholder="Ex. : Assurance vie 20 000 €, PEA 15 000 €..."></textarea></td>
+        <td><textarea style="width:100%;border:none;background:transparent;font-size:12px;resize:none;min-height:80px;outline:none;font-family:'Jost',sans-serif" id="syn-mt-projets" placeholder="Ex. : Achat RP dans 4 ans, études enfant..."></textarea></td>
+        <td><textarea style="width:100%;border:none;background:transparent;font-size:12px;resize:none;min-height:80px;outline:none;font-family:'Jost',sans-serif" id="syn-mt-precos" placeholder="Ex. : AV 200 €/mois, SCPI 50 000 €..."></textarea></td>
+      </tr>
+      <tr>
+        <td style="font-weight:600;color:var(--tc)">Long terme<br><span style="font-size:11px;font-weight:400;color:var(--text-light)">&gt; 8 ans</span></td>
+        <td><textarea style="width:100%;border:none;background:transparent;font-size:12px;resize:none;min-height:80px;outline:none;font-family:'Jost',sans-serif" id="syn-lt-avoirs" placeholder="Ex. : RP 280 000 €, PER 12 000 €..."></textarea></td>
+        <td><textarea style="width:100%;border:none;background:transparent;font-size:12px;resize:none;min-height:80px;outline:none;font-family:'Jost',sans-serif" id="syn-lt-projets" placeholder="Ex. : Retraite à 62 ans, 3 000 € / mois..."></textarea></td>
+        <td><textarea style="width:100%;border:none;background:transparent;font-size:12px;resize:none;min-height:80px;outline:none;font-family:'Jost',sans-serif" id="syn-lt-precos" placeholder="Ex. : PER 250 €/mois, immobilier locatif..."></textarea></td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr class="total-row">
+        <td><strong>TOTAL</strong></td>
+        <td><strong id="syn-total-avoirs">0 €</strong></td>
+        <td></td>
+        <td><strong id="syn-total-precos">Effort mensuel total : 0 €</strong></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <div class="narrative-block" style="margin-top:16px"><div class="nb-header">Conclusion & suites à donner</div><textarea id="s7-conclusion" class="tall" placeholder="Résumé de la stratégie globale, actions prioritaires, prochain rendez-vous..."></textarea></div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+// ══════════════════════════════════════════════════════════
+// CONFIG CABINET
+// ══════════════════════════════════════════════════════════
+let CFG = {};
+
+function chargerConfig() {
+  try {
+    const saved = localStorage.getItem('charlade_config');
+    if (saved) CFG = JSON.parse(saved);
+  } catch(e) {}
+  return CFG;
+}
+
+function sauvegarderConfig() {
+  CFG = {
+    cabinet: v('cfg-cabinet') || 'Charlade Conseil & Patrimoine',
+    conseiller: v('cfg-conseiller') || 'Coralie CHARLADE',
+    adresse: v('cfg-adresse'),
+    ville: v('cfg-ville'),
+    email: v('cfg-email'),
+    tel: v('cfg-tel'),
+    site: v('cfg-site'),
+    siret: v('cfg-siret'),
+    habilitations: v('cfg-habilitations'),
+    orias: v('cfg-orias'),
+    mentions: v('cfg-mentions'),
+  };
+  try { localStorage.setItem('charlade_config', JSON.stringify(CFG)); } catch(e) {}
+  appliquerConfig();
+  fermerConfig();
+  setSaveIndicator('Configuration enregistrée');
+}
+
+function appliquerConfig() {
+  const cab = CFG.cabinet || 'Charlade Conseil & Patrimoine';
+  document.getElementById('tb-brand').textContent = cab;
+  document.getElementById('cv-brand-disp').textContent = cab;
+}
+
+function ouvrirConfig() {
+  const overlay = document.getElementById('config-overlay');
+  if (!overlay) return;
+  // Pré-remplir les champs
+  ['cabinet','conseiller','adresse','ville','email','tel','site','siret','habilitations','orias','mentions'].forEach(k => {
+    const el = document.getElementById('cfg-'+k);
+    if (el && CFG[k]) el.value = CFG[k];
+  });
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center';
+}
+
+function fermerConfig() {
+  const overlay = document.getElementById('config-overlay');
+  if (overlay) overlay.style.display = 'none';
+}
+
+// ══════════════════════════════════════════════════════════
+// DONNÉES PRODUITS
+// ══════════════════════════════════════════════════════════
+const TYPES_ACTIFS = [
+  'Résidence principale','Résidence secondaire','Bien locatif','Autre bien immobilier',
+  'Livret A','LDDS','PEL','CEL','Livret épargne bancaire','Compte courant',
+  'Assurance vie','PER','PEA','Compte-titres (CTO)','SCPI',
+  'Épargne salariale / PEE','Autre placement','Autre actif'
+];
+
+// Textes produits — modifiables par l'utilisateur
+let FICHES = {
+  'Livret A': { titre:'Livret A', corps:'Taux réglementé : 3 % net (révisable au 01/02 et 01/08). Exonéré d\'impôt et de prélèvements sociaux. Plafond : 22 950 €. Intérêts calculés par quinzaines.' },
+  'LDDS': { titre:'LDDS', corps:'Taux réglementé : 3 % net (identique au Livret A). Exonéré d\'impôt et de PS. Plafond : 12 000 €. Réservé aux résidents fiscaux français.' },
+  'PEL': { titre:'PEL — Plan d\'Épargne Logement', corps:'Taux variable selon la date d\'ouverture : entre 1 % et 4,25 % brut selon les millésimes. PEL ouvert après le 01/01/2023 : 2,25 % brut. Fiscalité : PFU 30 % sur les intérêts dès la 1ère année (PEL ouverts depuis 2018). Plafond de versements : 61 200 €. Permet d\'obtenir un prêt épargne logement.' },
+  'CEL': { titre:'CEL — Compte Épargne Logement', corps:'Taux : 2 % brut. PFU 30 % sur les intérêts. Plafond : 15 300 €. Complémentaire au PEL pour l\'obtention d\'un prêt.' },
+  'Assurance vie': { titre:'Assurance Vie', corps:'Fiscalité après 8 ans : abattement annuel 4 600 € (célibataire) ou 9 200 € (couple) sur les produits. PFU 7,5 % jusqu\'à 150 000 € de versements puis 12,8 % au-delà + PS 17,2 %. Avant 8 ans : PFU 12,8 %. Transmission : 152 500 € par bénéficiaire exonérés de droits de succession (versements avant 70 ans). Aucun plafond de versements.' },
+  'PER': { titre:'PER — Plan d\'Épargne Retraite', corps:'Versements déductibles du revenu imposable dans la limite de 10 % des revenus N-1 (plafond 2024 : 35 194 €). Économie fiscale immédiate à hauteur de la TMI. Bloqué jusqu\'à la retraite sauf cas légaux (achat RP, invalidité, décès conjoint...). Sortie en capital, rente ou mixte. À la sortie : capital imposé à l\'IR, gains au PFU 30 %.' },
+  'PEA': { titre:'PEA — Plan d\'Épargne en Actions', corps:'Exonération d\'impôt sur les plus-values après 5 ans (PS 17,2 % restants). Avant 5 ans : PFU 30 %. Plafond : 150 000 €. Investi en actions européennes. Tout retrait avant 5 ans entraîne la clôture.' },
+  'Compte-titres (CTO)': { titre:'Compte-Titres Ordinaire', corps:'PFU 30 % sur dividendes et plus-values (12,8 % IR + 17,2 % PS). Option possible pour le barème progressif. Aucun plafond. Accès à tous les marchés financiers.' },
+  'SCPI': { titre:'SCPI — Société Civile de Placement Immobilier', corps:'Rendement moyen : 4 % à 5,5 % brut (2023–2024). Revenus distribués imposés à l\'IR (revenus fonciers) + PS 17,2 %. En nue-propriété : aucune imposition pendant le démembrement. Risque de liquidité : revente non immédiate. Horizon recommandé : 8 ans minimum.' },
+  'Épargne salariale / PEE': { titre:'Épargne Salariale — PEE / PERCOL', corps:'Abondement employeur exonéré d\'IR dans certaines limites. Gains exonérés d\'IR après 5 ans de blocage (PS 17,2 % restants). Plafond d\'abondement : 3 290,88 € / an. Déblocage anticipé possible dans 6 cas légaux.' },
+};
+
+// Charger les fiches modifiées depuis localStorage
+function chargerFiches() {
+  try {
+    const saved = localStorage.getItem('charlade_fiches');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      Object.assign(FICHES, parsed);
+    }
+  } catch(e) {}
+}
+
+function sauvegarderFiche(type) {
+  const el = document.querySelector(`[data-fiche-edit="${type}"]`);
+  if (!el) return;
+  FICHES[type].corps = el.value;
+  try {
+    localStorage.setItem('charlade_fiches', JSON.stringify(FICHES));
+  } catch(e) {}
+  // Repasser en mode affichage
+  renderFiche(type, el.closest('.fiche-produit'));
+  setSaveIndicator('Fiche produit modifiée');
+}
+
+function renderFiche(type, container) {
+  if (!FICHES[type]) return;
+  container.innerHTML = `
+    <div class="fp-title">📋 ${FICHES[type].titre}
+      <button class="fiche-edit-btn" onclick="editFiche('${type}')">✏ Modifier</button>
+    </div>
+    <div style="margin-top:6px;font-size:12.5px;line-height:1.8;color:var(--text-mid)">${FICHES[type].corps}</div>`;
+}
+
+function editFiche(type) {
+  const containers = document.querySelectorAll(`[data-fiche-type="${type}"]`);
+  containers.forEach(container => {
+    container.innerHTML = `
+      <div class="fp-title">✏ Modifier la fiche — ${FICHES[type].titre}</div>
+      <textarea data-fiche-edit="${type}" style="width:100%;min-height:100px;margin-top:8px;padding:10px;border:1px solid var(--or);border-radius:3px;font-size:12.5px;line-height:1.7;font-family:'Jost',sans-serif;outline:none;resize:vertical">${FICHES[type].corps}</textarea>
+      <div style="margin-top:6px;display:flex;gap:8px">
+        <button class="fiche-edit-btn" style="background:var(--tc);color:#fff;border-color:var(--tc)" onclick="sauvegarderFiche('${type}')">✓ Enregistrer</button>
+        <button class="fiche-edit-btn" onclick="renderFiche('${type}', this.closest('.fiche-produit'))">✕ Annuler</button>
+      </div>`;
+  });
+}
+
+let PRECOS_DISPO = [
+  { id:'p-av', nom:'Assurance Vie', icon:'🏦',
+    texte:`<strong>L'assurance vie</strong> est le placement préféré des Français, combinant épargne, transmission et fiscalité avantageuse.<br><br><strong>Fonctionnement :</strong> Versements sur fonds euros (capital garanti) et/ou unités de compte (rendement variable). Rachats possibles à tout moment.<br><br><strong>Fiscalité :</strong> Après 8 ans, abattement annuel de 4 600 € (célibataire) ou 9 200 € (couple) sur les gains. PFU 7,5 % jusqu'à 150 000 € de versements, 12,8 % au-delà + PS 17,2 %.<br><br><strong>Transmission :</strong> Jusqu'à <strong>152 500 € par bénéficiaire hors succession</strong> (versements avant 70 ans).` },
+  { id:'p-per', nom:'PER — Plan Épargne Retraite', icon:'🔒',
+    texte:`<strong>Le PER individuel</strong> prépare la retraite tout en réduisant la fiscalité dès aujourd'hui.<br><br><strong>Avantage fiscal immédiat :</strong> Versements déductibles du revenu imposable dans la limite de <strong>10 % des revenus nets</strong> (plafond 2024 : 35 194 €). Économie d'impôt à hauteur de la TMI dès l'année du versement.<br><br><strong>À la retraite :</strong> Sortie en capital, rente ou mixte. Capital soumis à l'IR, gains au PFU 30 %.<br><br>Déblocage anticipé possible dans 6 cas légaux dont l'achat de résidence principale.` },
+  { id:'p-scpi', nom:'SCPI', icon:'🏢',
+    texte:`<strong>Les SCPI</strong> permettent d'investir dans l'immobilier professionnel sans contrainte de gestion.<br><br><strong>Rendement :</strong> 4 % à 5,5 % brut en moyenne, distribué trimestriellement. Décorrélé des marchés financiers.<br><br><strong>Options :</strong> Pleine propriété (revenus immédiats), nue-propriété (aucun revenu pendant la durée mais plus-value mécanique non imposée), ou à crédit (effet de levier).<br><br><strong>Fiscalité :</strong> Revenus imposés à l'IR (revenus fonciers) + PS 17,2 %. En nue-propriété : aucune imposition pendant le démembrement.` },
+  { id:'p-prev', nom:'Prévoyance / Décès', icon:'🛡️',
+    texte:`<strong>La prévoyance</strong> couvre les risques qui remettent en cause la capacité à générer des revenus.<br><br><strong>Garantie décès :</strong> Capital versé aux bénéficiaires désignés. Permet de solder un crédit, protéger le conjoint, assurer l'avenir des enfants.<br><br><strong>Garantie invalidité / incapacité :</strong> Complète les indemnités journalières de la Sécurité sociale souvent insuffisantes.<br><br><strong>Fiscalité :</strong> Cotisation déductible sous conditions (contrat Madelin pour TNS). Capital décès exonéré d'IR et de droits de succession si contrat bien structuré.` },
+  { id:'p-ep', nom:'Épargne Programmée', icon:'📈',
+    texte:`<strong>L'épargne programmée</strong> est la base de tout projet patrimonial : un versement automatique régulier sur un support adapté à l'horizon et au profil de risque.<br><br>Elle capitalise dans la durée grâce aux intérêts composés, lisse le risque de marché et crée une discipline d'épargne sans effort.<br><br><strong>Supports :</strong> Assurance vie fonds euros (sécurisé), UC (dynamique), PER (retraite), PEA (actions européennes).` },
+  { id:'p-immo', nom:'Immobilier à Crédit', icon:'🏠',
+    texte:`<strong>L'investissement immobilier à crédit</strong> permet d'investir une somme bien supérieure à l'apport grâce à l'effet de levier bancaire.<br><br>Les loyers perçus remboursent partiellement ou totalement la mensualité. L'effort mensuel est la différence entre mensualité et loyer.<br><br><strong>Fiscalité :</strong> Régime réel : déduction des intérêts, charges, travaux. Déficit foncier imputable sur le revenu global (10 700 €/an).<br><br>Les banques retiennent <strong>70 % des loyers</strong> dans le calcul des revenus (règles HCSF). Taux d'endettement max : 35 %.` },
+];
+
+// ══════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════
+let chartP=null, chartR=null;
+let actifRowCount=0, passifRowCount=0;
+
+document.addEventListener('DOMContentLoaded', () => {
+  chargerConfig();
+  chargerFiches();
+  appliquerConfig();
+  document.getElementById('cv-date').value = new Date().toISOString().split('T')[0];
+  // Ne pas ouvrir automatiquement — laisser l'utilisateur cliquer sur ⚙ Cabinet
+  buildPrecos();
+  addDefaultRows();
+  onSituationChange();
+  calcTout();
+  updateArbre();
+  document.querySelectorAll('input,textarea,select').forEach(el => {
+    el.addEventListener('input', () => setSaveIndicator('Modifications non enregistrées'));
+    el.addEventListener('change', () => setSaveIndicator('Modifications non enregistrées'));
+  });
+});
+
+function addDefaultRows() {
+  // Revenus
+  addRevenuRow('Salaire / traitement', false);
+  addRevenuRow('Revenus fonciers / locatifs', true);
+  // Charges
+  addChargeRow('Loyer / remboursement emprunt RP');
+  addChargeRow('Charges courantes');
+  addChargeRow('Impôts (IR + taxes)');
+  // Actifs
+  const defaultActifs = [
+    ['Résidence principale','PP'],['Assurance vie','PP'],['Livret A','PP'],['PER','PP']
+  ];
+  defaultActifs.forEach(d => addActifRow(d[0], d[1]));
+  // Passifs
+  addPassifRow('Crédit immobilier RP');
+}
+
+// ══════════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════════
+function showSection(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+  if (id === 's3') setTimeout(calcPatrimoine, 100);
+}
+
+// ══════════════════════════════════════════════════════════
+// UTILITAIRES
+// ══════════════════════════════════════════════════════════
+const v = (id) => document.getElementById(id)?.value?.trim() || '';
+const fmt = (n) => new Intl.NumberFormat('fr-FR',{minimumFractionDigits:0,maximumFractionDigits:0}).format(Math.round(n))+' €';
+
+function autoMaj(el) {
+  const pos = el.selectionStart;
+  el.value = el.value.charAt(0).toUpperCase() + el.value.slice(1);
+  el.setSelectionRange(pos, pos);
+}
+
+// ══════════════════════════════════════════════════════════
+// SYNC NOM
+// ══════════════════════════════════════════════════════════
+function syncNom() {
+  const civ = v('s1-civ') || v('cv-civ');
+  const nom = v('s1-nom') || v('cv-nom');
+  const prenom = v('s1-prenom') || v('cv-prenom');
+  // Auto-remplir titulaire si célibataire
+  const sit = v('s1-situation');
+  if (sit === 'celibataire' || sit === 'divorce' || sit === 'veuf') {
+    const clientNom = [prenom, nom].filter(Boolean).join(' ');
+    document.querySelectorAll('[id^="rv-tit-"],[id^="atit-"],[id^="ptit-"]').forEach(el => {
+      if (!el.value || el.dataset.autoset === 'true') {
+        el.value = clientNom;
+        el.dataset.autoset = 'true';
+      }
+    });
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+// SITUATION MARITALE
+// ══════════════════════════════════════════════════════════
+function onSituationChange() {
+  const sit = v('s1-situation');
+  const hasCj = ['marie','pacse','concubin'].includes(sit);
+  const hasRegime = ['marie','pacse'].includes(sit);
+  document.getElementById('regime-field').style.display = hasRegime ? '' : 'none';
+  document.getElementById('conjoint-section').style.display = hasCj ? '' : 'none';
+  updateColonnesPatrimoine();
+  genererSuccessoral();
+  syncNom();
+}
+
+function onEnfantsChange() {
+  const n = parseInt(v('s1-nb-enfants')) || 0;
+  const grid = document.getElementById('enfants-grid');
+  grid.style.display = n > 0 ? '' : 'none';
+  grid.innerHTML = '';
+  for (let i = 1; i <= n; i++) {
+    grid.innerHTML += `<div class="field-group">
+      <label class="field-label">Enfant ${i} — Prénom, Nom, DDN</label>
+      <input class="field-input" id="s1-e${i}" type="text" placeholder="Ex. : Emma Dupont, 15/03/2015" oninput="genererSuccessoral();updateArbre()">
+    </div>`;
+  }
+  genererSuccessoral();
+  updateArbre();
+}
+
+// ══════════════════════════════════════════════════════════
+// COLONNES PATRIMOINE selon régime
+// ══════════════════════════════════════════════════════════
+function updateColonnesPatrimoine() {
+  const sit = v('s1-situation');
+  const regime = v('s1-regime');
+  const hasCj = ['marie','pacse','concubin'].includes(sit);
+  const nomCl = [v('s1-prenom')||v('cv-prenom'), v('s1-nom')||v('cv-nom')].filter(Boolean).join(' ') || 'Client(e)';
+  const nomCj = [v('s1-cj-prenom'), v('s1-cj-nom')].filter(Boolean).join(' ') || 'Conjoint(e)';
+
+  const thCl = document.getElementById('th-cl');
+  const thCj = document.getElementById('th-cj');
+  const thCom = document.getElementById('th-com');
+  const infoEl = document.getElementById('col-regime-info');
+
+  if (!hasCj) {
+    thCl.textContent = nomCl;
+    thCj.textContent = '—';
+    thCom.textContent = '—';
+    if (infoEl) infoEl.textContent = 'Patrimoine personnel';
+  } else if (regime === 'cra' || regime === 'cu') {
+    thCl.textContent = nomCl + ' (propres)';
+    thCj.textContent = nomCj + ' (propres)';
+    thCom.textContent = 'Communauté';
+    if (infoEl) infoEl.textContent = `${nomCl} (propres) — ${nomCj} (propres) — Communauté`;
+  } else if (regime === 'pacs-ind') {
+    thCl.textContent = nomCl;
+    thCj.textContent = nomCj;
+    thCom.textContent = 'Indivision';
+    if (infoEl) infoEl.textContent = `${nomCl} — ${nomCj} — Indivision`;
+  } else {
+    thCl.textContent = nomCl;
+    thCj.textContent = nomCj;
+    thCom.textContent = 'Commun';
+    if (infoEl) infoEl.textContent = `${nomCl} — ${nomCj} — Commun`;
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+// ARBRE GÉNÉALOGIQUE
+// ══════════════════════════════════════════════════════════
+function updateArbre() {
+  const svg = document.getElementById('arbre-svg');
+  if (!svg) return;
+  const TC = '#A0522D', OR = '#C9A96E', BEIGE = '#F7F0E6', TEXT = '#2A2A2A', GRIS = '#8a7a6a';
+
+  const prenom = v('s1-prenom') || v('cv-prenom') || '—';
+  const nom = v('s1-nom') || v('cv-nom') || '';
+  const clientLabel = `${prenom} ${nom}`.trim();
+  const cjLabel = [v('s1-cj-prenom'), v('s1-cj-nom')].filter(Boolean).join(' ') || '';
+  const sit = v('s1-situation');
+  const hasCj = ['marie','pacse','concubin'].includes(sit);
+  const pere = v('s1-pere') || 'Père';
+  const mere = v('s1-mere') || 'Mère';
+  const fratrie = v('s1-fratrie');
+  const nb = parseInt(v('s1-nb-enfants')) || 0;
+  const enfants = [];
+  for (let i = 1; i <= nb; i++) {
+    const e = v(`s1-e${i}`);
+    enfants.push(e ? e.split(',')[0].trim() : `Enfant ${i}`);
+  }
+
+  const W = 680, boxW = 100, boxH = 36, rx = 4;
+  const row1Y = 20, row2Y = 100, row3Y = 180;
+
+  let paths = '', boxes = '';
+
+  // Fonction boîte
+  const box = (x, y, label, fill=BEIGE, stroke=TC, textColor=TC, bold=false) => {
+    const cx = x + boxW/2;
+    return `<rect x="${x}" y="${y}" width="${boxW}" height="${boxH}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>
+<text x="${cx}" y="${y+boxH/2+1}" text-anchor="middle" dominant-baseline="middle" font-family="Garamond,serif" font-size="11" fill="${textColor}" font-weight="${bold?'600':'400'}">${truncate(label, 14)}</text>`;
+  };
+
+  const line = (x1,y1,x2,y2,color=OR) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="1.5"/>`;
+  const truncate = (s, n) => s.length > n ? s.slice(0,n)+'…' : s;
+
+  // Génération 1 — Parents
+  const parentsCX = 220;
+  boxes += box(parentsCX - boxW - 10, row1Y, pere, BEIGE, GRIS, GRIS);
+  boxes += box(parentsCX + 10, row1Y, mere, BEIGE, GRIS, GRIS);
+
+  // Client (génération 2)
+  const clientX = hasCj ? 220 : 300;
+  const clientCX = clientX + boxW/2;
+  boxes += box(clientX, row2Y, clientLabel, '#F7F0E6', TC, TC, true);
+
+  // Liens parents -> client
+  paths += line(parentsCX - boxW/2 - 10 + boxW/2, row1Y + boxH, clientCX, row2Y, OR);
+  paths += line(parentsCX + 10 + boxW/2, row1Y + boxH, clientCX, row2Y, OR);
+
+  // Conjoint
+  if (hasCj && cjLabel) {
+    const cjX = clientX + boxW + 30;
+    const cjCX = cjX + boxW/2;
+    boxes += box(cjX, row2Y, cjLabel, '#EFE5D5', TC, TC, true);
+    // Lien union
+    const midX = (clientCX + cjCX) / 2;
+    paths += line(clientX + boxW, row2Y + boxH/2, cjX, row2Y + boxH/2, TC);
+    // Icône union
+    boxes += `<text x="${midX}" y="${row2Y+boxH/2+5}" text-anchor="middle" font-size="12" fill="${OR}">♥</text>`;
+  }
+
+  // Fratrie
+  if (fratrie) {
+    const freres = fratrie.split(',').map(f => f.trim()).slice(0, 3);
+    freres.forEach((f, i) => {
+      const fx = 10 + i * (boxW + 6);
+      boxes += box(fx, row2Y, f, BEIGE, GRIS, GRIS);
+      paths += line(parentsCX, row1Y + boxH, fx + boxW/2, row2Y, '#C0B0A0');
+    });
+  }
+
+  // Enfants (génération 3)
+  if (enfants.length > 0) {
+    const totalW = enfants.length * (boxW + 12) - 12;
+    const startX = clientCX - totalW / 2;
+    enfants.forEach((e, i) => {
+      const ex = startX + i * (boxW + 12);
+      const ecx = ex + boxW/2;
+      boxes += box(ex, row3Y, e, '#F7F0E6', '#C9A96E', TC);
+      paths += line(clientCX, row2Y + boxH, ecx, row3Y, OR);
+    });
+  }
+
+  const svgHeight = enfants.length > 0 ? 230 : 160;
+  svg.setAttribute('height', svgHeight);
+  svg.setAttribute('viewBox', `0 0 ${W} ${svgHeight}`);
+  svg.innerHTML = paths + boxes;
+}
+
+// ══════════════════════════════════════════════════════════
+// LIGNES DYNAMIQUES — REVENUS / CHARGES
+// ══════════════════════════════════════════════════════════
+let rvCount = 0, chCount = 0;
+
+function addRevenuRow(label='', locatif=false) {
+  rvCount++;
+  const id = rvCount;
+  const tr = document.createElement('tr');
+  tr.id = `rv-row-${id}`;
+  tr.innerHTML = `<td><input type="text" value="${label}" placeholder="Source de revenu" oninput="autoMaj(this)"></td><td><input type="text" id="rv-tit-${id}" placeholder="Titulaire"></td><td class="num"><input type="number" id="rv-v-${id}" oninput="calcTout()" placeholder="0" min="0"></td><td class="center"><input type="checkbox" id="rv-loc-${id}" ${locatif?'checked':''} onchange="calcTout()" style="accent-color:var(--tc)"></td><td><button class="btn-del-row" onclick="this.closest('tr').remove();calcTout()">×</button></td>`;
+  document.getElementById('tbody-revenus').appendChild(tr);
+}
+
+function addChargeRow(label='') {
+  chCount++;
+  const id = chCount;
+  const tr = document.createElement('tr');
+  tr.id = `ch-row-${id}`;
+  tr.innerHTML = `<td><input type="text" value="${label}" placeholder="Poste de charge" oninput="autoMaj(this)"></td><td class="num"><input type="number" id="ch-v-${id}" oninput="calcTout()" placeholder="0" min="0"></td><td><button class="btn-del-row" onclick="this.closest('tr').remove();calcTout()">×</button></td>`;
+  document.getElementById('tbody-charges').appendChild(tr);
+}
+
+// ══════════════════════════════════════════════════════════
+// LIGNES DYNAMIQUES — ACTIFS
+// ══════════════════════════════════════════════════════════
+function addActifRow(typeDefault='', detDefault='PP') {
+  actifRowCount++;
+  const id = actifRowCount;
+  const opts = TYPES_ACTIFS.map(t => `<option${t===typeDefault?' selected':''}>${t}</option>`).join('');
+  const tr = document.createElement('tr');
+  tr.id = `actif-row-${id}`;
+  tr.innerHTML = `
+    <td><select id="at-${id}" onchange="onActifTypeChange(${id})" style="font-size:12px">${opts}</select></td>
+    <td class="num"><input type="number" id="av-cl-${id}" oninput="calcPatrimoine()" placeholder="0" min="0"></td>
+    <td class="num"><input type="number" id="av-cj-${id}" oninput="calcPatrimoine()" placeholder="0" min="0"></td>
+    <td class="num"><input type="number" id="av-com-${id}" oninput="calcPatrimoine()" placeholder="0" min="0"></td>
+    <td class="num" id="av-tot-td-${id}" style="font-weight:600">0 €</td>
+    <td><select id="adet-${id}" style="font-size:12px"><option>PP</option><option>NP</option><option>US</option></select></td>
+    <td><input type="text" id="arem-${id}" placeholder="Remarques / établissement / date ouverture"></td>
+    <td><button class="btn-del-row" onclick="delActif(${id})">×</button></td>`;
+  document.getElementById('tbody-actifs').appendChild(tr);
+  if (typeDefault) onActifTypeChange(id);
+}
+
+function delActif(id) {
+  document.getElementById(`actif-row-${id}`)?.remove();
+  document.getElementById(`fiche-${id}`)?.remove();
+  calcPatrimoine();
+}
+
+function onActifTypeChange(id) {
+  const type = document.getElementById(`at-${id}`)?.value;
+  const container = document.getElementById('fiches-actifs');
+  let ficheEl = document.getElementById(`fiche-${id}`);
+  if (FICHES[type]) {
+    const html = `<div class="fiche-produit" id="fiche-${id}" data-fiche-type="${type}"></div>`;
+    if (ficheEl) ficheEl.outerHTML = html;
+    else container.insertAdjacentHTML('beforeend', html);
+    renderFiche(type, document.getElementById(`fiche-${id}`));
+  } else {
+    ficheEl?.remove();
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+// LIGNES DYNAMIQUES — PASSIFS
+// ══════════════════════════════════════════════════════════
+function addPassifRow(labelDefault='') {
+  passifRowCount++;
+  const id = passifRowCount;
+  const tr = document.createElement('tr');
+  tr.id = `passif-row-${id}`;
+  tr.innerHTML = `<td><input type="text" id="plab-${id}" value="${labelDefault}" placeholder="Type de crédit" oninput="autoMaj(this)"></td><td><input type="text" id="ptit-${id}" placeholder="Titulaire"></td><td class="num"><input type="number" id="pech-${id}" placeholder="0" min="0"></td><td class="num"><input type="number" id="pcrd-${id}" oninput="calcPatrimoine()" placeholder="0" min="0"></td><td><input type="text" id="pdate-${id}" placeholder="Ex. : 2038"></td><td><button class="btn-del-row" onclick="this.closest('tr').remove();calcPatrimoine()">×</button></td>`;
+  document.getElementById('tbody-passifs').appendChild(tr);
+}
+
+// ══════════════════════════════════════════════════════════
+// PROJETS DE VIE
+// ══════════════════════════════════════════════════════════
+let projetCount = 0;
+function addProjet() {
+  projetCount++;
+  const id = projetCount;
+  const div = document.createElement('div');
+  div.className = 'projet-card';
+  div.id = `projet-${id}`;
+  div.innerHTML = `
+    <div class="field-group"><label class="field-label">Projet</label><input class="field-input" type="text" placeholder="Ex. : Achat voiture, voyage Japon..." oninput="autoMaj(this)"></div>
+    <div class="field-group"><label class="field-label">Montant estimé</label><input class="field-input" type="text" placeholder="Ex. : 10 000 €"></div>
+    <div class="field-group"><label class="field-label">Horizon</label><select class="field-select"><option value="">—</option><option>1 an</option><option>2 ans</option><option>3 ans</option><option>5 ans</option><option>8 ans</option><option>10 ans +</option></select></div>
+    <div class="field-group"><label class="field-label">Financement envisagé</label><input class="field-input" type="text" placeholder="Ex. : épargne, crédit..."></div>
+    <button class="btn-del-row" style="align-self:flex-end;margin-bottom:9px" onclick="document.getElementById('projet-${id}').remove()">×</button>`;
+  document.getElementById('projets-container').appendChild(div);
+}
+
+// ══════════════════════════════════════════════════════════
+// OBJECTIFS MANUELS
+// ══════════════════════════════════════════════════════════
+function addObjectif() {
+  const grid = document.getElementById('objectifs-grid');
+  const id = 'obj-custom-' + Date.now();
+  const div = document.createElement('label');
+  div.className = 'option-row';
+  div.innerHTML = `<input type="checkbox" id="${id}" checked><div><div class="option-label"><input type="text" style="border:none;border-bottom:1px dashed var(--or);background:transparent;font-size:13px;font-weight:500;outline:none;width:220px" placeholder="Objectif personnalisé..."></div></div>`;
+  grid.appendChild(div);
+}
+
+// ══════════════════════════════════════════════════════════
+// CALCULS
+// ══════════════════════════════════════════════════════════
+function calcTout() {
+  let totalRev = 0, totalPond = 0;
+  document.querySelectorAll('#tbody-revenus tr').forEach(tr => {
+    const vEl = tr.querySelector('input[type=number]');
+    const locEl = tr.querySelector('input[type=checkbox]');
+    if (!vEl) return;
+    const val = parseFloat(vEl.value) || 0;
+    totalRev += val;
+    totalPond += locEl?.checked ? val * 0.7 : val;
+  });
+
+  let totalCh = 0;
+  document.querySelectorAll('#tbody-charges tr').forEach(tr => {
+    const vEl = tr.querySelector('input[type=number]');
+    if (vEl) totalCh += parseFloat(vEl.value) || 0;
+  });
+
+  document.getElementById('total-revenus').textContent = fmt(totalRev);
+  document.getElementById('kpi-rev-an').textContent = fmt(totalRev);
+  document.getElementById('kpi-rev-m').textContent = fmt(totalRev / 12);
+  document.getElementById('total-charges').textContent = fmt(totalCh);
+  document.getElementById('kpi-ch').textContent = fmt(totalCh);
+  const ep = totalRev - totalCh;
+  const epEl = document.getElementById('kpi-epargne');
+  epEl.textContent = fmt(ep);
+  epEl.className = 'kpi-value' + (ep < 0 ? ' negative' : '');
+
+  const revPondM = totalPond / 12;
+  document.getElementById('kpi-pond').textContent = fmt(revPondM);
+  calcCapEmprunt(revPondM);
+}
+
+function calcCapEmprunt(revPondM) {
+  if (revPondM === undefined) {
+    let tp = 0;
+    document.querySelectorAll('#tbody-revenus tr').forEach(tr => {
+      const vEl = tr.querySelector('input[type=number]');
+      const locEl = tr.querySelector('input[type=checkbox]');
+      if (!vEl) return;
+      const val = parseFloat(vEl.value) || 0;
+      tp += locEl?.checked ? val * 0.7 : val;
+    });
+    revPondM = tp / 12;
+  }
+  const mens = parseFloat(document.getElementById('s2-mensualites')?.value) || 0;
+  const capRes = Math.max(0, revPondM * 0.35 - mens);
+  document.getElementById('kpi-cap-emprunt').textContent = fmt(capRes);
+}
+
+function calcPatrimoine() {
+  let totCl = 0, totCj = 0, totCom = 0;
+  document.querySelectorAll('#tbody-actifs tr').forEach(tr => {
+    const clEl = tr.querySelector('[id^="av-cl-"]');
+    const cjEl = tr.querySelector('[id^="av-cj-"]');
+    const comEl = tr.querySelector('[id^="av-com-"]');
+    const totTd = tr.querySelector('[id^="av-tot-td-"]');
+    if (!clEl) return;
+    const cl = parseFloat(clEl.value) || 0;
+    const cj = parseFloat(cjEl?.value) || 0;
+    const com = parseFloat(comEl?.value) || 0;
+    totCl += cl; totCj += cj; totCom += com;
+    if (totTd) totTd.textContent = fmt(cl + cj + com);
+  });
+  const totActif = totCl + totCj + totCom;
+  document.getElementById('tot-actif-cl').textContent = fmt(totCl);
+  document.getElementById('tot-actif-cj').textContent = fmt(totCj);
+  document.getElementById('tot-actif-com').textContent = fmt(totCom);
+  document.getElementById('tot-actif').textContent = fmt(totActif);
+  document.getElementById('pn-actif').textContent = fmt(totActif);
+
+  let totPassif = 0;
+  document.querySelectorAll('#tbody-passifs tr').forEach(tr => {
+    const el = tr.querySelector('[id^="pcrd-"]');
+    if (el) totPassif += parseFloat(el.value) || 0;
+  });
+  document.getElementById('tot-passif').textContent = fmt(totPassif);
+  document.getElementById('pn-passif').textContent = fmt(totPassif);
+  document.getElementById('pn-value').textContent = fmt(totActif - totPassif);
+
+  updateCharts(totCl, totCj, totCom, totActif, totPassif);
+}
+
+// ══════════════════════════════════════════════════════════
+// CHARTS
+// ══════════════════════════════════════════════════════════
+const COLORS = ['#A0522D','#C9A96E','#7A3B1E','#E8D5B0','#D4A87A','#6B4A2E','#F0E0C8'];
+
+function updateCharts(totCl, totCj, totCom, totActif, totPassif) {
+  const ctx1 = document.getElementById('chart-patrimoine').getContext('2d');
+  const ctx2 = document.getElementById('chart-repartition').getContext('2d');
+
+  // Répartition par catégorie
+  let immo = 0, ep = 0, liq = 0, autre = 0;
+  document.querySelectorAll('#tbody-actifs tr').forEach(tr => {
+    const typeEl = tr.querySelector('select');
+    const cl = parseFloat(tr.querySelector('[id^="av-cl-"]')?.value) || 0;
+    const cj = parseFloat(tr.querySelector('[id^="av-cj-"]')?.value) || 0;
+    const com = parseFloat(tr.querySelector('[id^="av-com-"]')?.value) || 0;
+    const val = cl + cj + com;
+    const t = typeEl?.value || '';
+    if (['Résidence principale','Résidence secondaire','Bien locatif','Autre bien immobilier','SCPI'].includes(t)) immo += val;
+    else if (['Assurance vie','PER','PEA','Compte-titres (CTO)','Épargne salariale / PEE'].includes(t)) ep += val;
+    else if (['Livret A','LDDS','PEL','CEL','Livret épargne bancaire','Compte courant'].includes(t)) liq += val;
+    else autre += val;
+  });
+
+  if (chartP) chartP.destroy();
+  if (chartR) chartR.destroy();
+
+  const labels1 = [], data1 = [];
+  if (immo > 0) { labels1.push('Immobilier'); data1.push(immo); }
+  if (ep > 0) { labels1.push('Épargne / Retraite'); data1.push(ep); }
+  if (liq > 0) { labels1.push('Liquidités'); data1.push(liq); }
+  if (autre > 0) { labels1.push('Autres'); data1.push(autre); }
+
+  chartP = new Chart(ctx1, {
+    type: 'doughnut',
+    data: { labels: labels1.length ? labels1 : ['Aucun actif'], datasets: [{ data: data1.length ? data1 : [1], backgroundColor: COLORS, borderWidth: 2, borderColor: '#FFFEF9' }] },
+    options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { font: { family: 'Jost', size: 11 }, color: '#2A2A2A' } } }, cutout: '62%' }
+  });
+
+  const rData = [totCl, totCj, totCom].filter(v => v > 0);
+  const rLabels = [];
+  if (totCl > 0) rLabels.push('Client');
+  if (totCj > 0) rLabels.push('Conjoint');
+  if (totCom > 0) rLabels.push('Commun');
+
+  chartR = new Chart(ctx2, {
+    type: 'bar',
+    data: { labels: rLabels.length ? rLabels : ['—'], datasets: [{ data: rData.length ? rData : [0], backgroundColor: ['#A0522D','#C9A96E','#7A3B1E'], borderWidth: 0 }] },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: val => new Intl.NumberFormat('fr-FR').format(val) + ' €', font: { family: 'Jost', size: 10 } }, grid: { color: '#E0D5C5' } } } }
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+// SUCCESSORAL
+// ══════════════════════════════════════════════════════════
+function getCjNom() {
+  const p = v('s1-cj-prenom'), n = v('s1-cj-nom');
+  return [p, n].filter(Boolean).join(' ') || 'votre conjoint(e) / partenaire';
+}
+function getE(i) {
+  const el = document.getElementById(`s1-e${i}`);
+  if (!el || !el.value.trim()) return `Enfant ${i}`;
+  return el.value.split(',')[0].trim();
+}
+
+function genererSuccessoral() {
+  const sit = v('s1-situation');
+  const regime = v('s1-regime');
+  const nb = parseInt(v('s1-nb-enfants')) || 0;
+  const cj = getCjNom();
+  if (!sit) return;
+
+  let enfants = [];
+  for (let i = 1; i <= nb; i++) enfants.push(getE(i));
+  const prenoms = nb === 0 ? '' : nb === 1 ? enfants[0] : enfants.slice(0, -1).join(', ') + ' et ' + enfants[nb - 1];
+  const quotite = nb === 0 ? 'la totalité' : nb === 1 ? 'la moitié' : nb === 2 ? 'le tiers' : 'le quart';
+  const isPacse = sit === 'pacse';
+  const isMarie = sit === 'marie';
+
+  let texte = '', alerte = '', heritiers = [];
+
+  if (isMarie) {
+    const rl = regime === 'cra' ? 'communauté réduite aux acquêts' : regime === 'sep' ? 'séparation de biens' : regime === 'cu' ? 'communauté universelle' : 'votre régime matrimonial';
+    if (nb === 0) {
+      texte = `Sous le régime de la <strong>${rl}</strong>, ${regime === 'cra' ? `la communauté est d'abord liquidée : ${cj} récupère la moitié des biens communs. Sur la moitié restante, ` : ''}<strong>${cj}</strong> hérite de la <strong>totalité</strong> de votre patrimoine en <strong>exonération totale de droits de succession</strong>.<br><br>En l'absence d'enfants, vos parents conservent un droit de retour sur les biens qu'ils vous ont transmis (¼ chacun). Un testament vous permet de disposer librement de la totalité de votre patrimoine.`;
+      heritiers = [[cj + ' (conjoint marié)', 'Conjoint', 'Exonération totale', '0 %'], ['Père / Mère', 'Ascendant', '100 000 € chacun', '5 % à 45 %'], ['Frère / Sœur', 'Collatéral', '15 932 €', '35 % puis 45 %'], ['—', '—', '—', '—']];
+    } else {
+      texte = `Sous le régime de la <strong>${rl}</strong>, ${regime === 'cra' ? `la communauté est liquidée : ${cj} récupère la moitié des biens communs. Sur votre succession, ` : ''}<strong>${cj}</strong> a le choix entre :<br>• <strong>La totalité en usufruit</strong> (${prenoms} reçoit/reçoivent la nue-propriété)<br>• <strong>Le quart en pleine propriété</strong> (${prenoms} se partage/partagent les trois quarts)<br><br>Ce choix est <strong>irrévocable</strong>. ${cj} est exonéré(e) de droits de succession.<br><br>La quotité disponible est de <strong>${quotite}</strong>. Chaque enfant bénéficie d'un abattement de <strong>100 000 €</strong>.`;
+      heritiers = [[cj + ' (conjoint marié)', 'Conjoint', 'Exonération totale', '0 %'], ...enfants.slice(0, 3).map(e => [e + ' (enfant)', 'Enfant', '100 000 €', '5 % à 45 %'])];
+    }
+  } else if (isPacse) {
+    // PACSÉ : exonération totale — pas d'abattement, pas de droits
+    if (nb === 0) {
+      texte = `Le partenaire pacsé bénéficie d'une <strong>exonération totale de droits de succession</strong> (loi du 21/08/2007), sans plafond.<br><br>Toutefois, le partenaire pacsé n'est <strong>pas héritier légal</strong> : sans testament, votre patrimoine reviendra à vos parents puis à vos frères et sœurs, et <strong>${cj} ne recevra rien</strong>.<br><br>Un <strong>testament est indispensable</strong> pour que ${cj} puisse hériter. Avec un testament, il/elle héritera en <strong>exonération totale de droits</strong>.`;
+      alerte = `⚠️ Ne pas confondre avec les <strong>donations</strong> entre partenaires pacsés, qui sont imposées (abattement 80 724 €, barème progressif).`;
+      heritiers = [[cj + ' (avec testament)', 'Partenaire pacsé', 'Exonération totale', '0 %'], ['Père / Mère', 'Ascendant', '100 000 € chacun', '5 % à 45 %'], ['Frère / Sœur', 'Collatéral', '15 932 €', '35 % puis 45 %'], ['—', '—', '—', '—']];
+    } else {
+      texte = `Le partenaire pacsé bénéficie d'une <strong>exonération totale de droits de succession</strong>.<br><br>Sans testament, vos enfants ${prenoms} héritent de la totalité et <strong>${cj} ne reçoit rien</strong>.<br><br>Avec un testament, vous pouvez léguer à ${cj} jusqu'à <strong>${quotite}</strong> (quotité disponible), en totale <strong>exonération de droits de succession</strong>.`;
+      alerte = `⚠️ Pour les <strong>donations</strong> entre partenaires pacsés, l'abattement est de 80 724 € (différent de la succession).`;
+      heritiers = [[cj + ' (avec testament)', 'Partenaire pacsé', 'Exonération totale', '0 %'], ...enfants.map(e => [e + ' (enfant)', 'Enfant', '100 000 €', '5 % à 45 %'])];
+    }
+  } else if (sit === 'concubin') {
+    alerte = `⚠️ Le concubin n'a <strong>aucun droit légal</strong>. La fiscalité en concubinage est très lourde : <strong>60 %</strong> après seulement 1 594 € d'abattement.`;
+    texte = nb === 0
+      ? `Votre patrimoine reviendra à vos parents puis à vos frères et sœurs. Même avec un testament, ${cj} sera imposé(e) à <strong>60 %</strong> après 1 594 € d'abattement.<br><br>L'<strong>assurance vie est LA solution</strong> : jusqu'à 152 500 € transmis en exonération totale par contrat souscrit avant 70 ans.`
+      : `Vos enfants ${prenoms} héritent de la totalité. ${cj} ne reçoit rien légalement. Vous pouvez lui léguer jusqu'à <strong>${quotite}</strong> par testament, mais à <strong>60 %</strong> de droits après 1 594 € d'abattement.<br><br>L'<strong>assurance vie</strong> reste l'outil le plus efficace.`;
+    heritiers = nb === 0
+      ? [[cj + ' (avec testament)', 'Concubin', '1 594 €', '60 %'], ['Père / Mère', 'Ascendant', '100 000 € chacun', '5 % à 45 %'], ['Frère / Sœur', 'Collatéral', '15 932 €', '35 % puis 45 %'], ['—', '—', '—', '—']]
+      : [...enfants.map(e => [e + ' (enfant)', 'Enfant', '100 000 €', '5 % à 45 %']), [cj + ' (avec testament)', 'Concubin', '1 594 €', '60 %']];
+  } else {
+    if (nb === 0) {
+      texte = `En l'absence de testament, votre patrimoine est transmis à vos <strong>parents en priorité</strong> (¼ chacun), puis à vos frères et sœurs.<br><br>Un <strong>testament</strong> vous permet d'orienter librement la transmission.`;
+      heritiers = [['Père / Mère', 'Ascendant', '100 000 € chacun', '5 % à 45 %'], ['Frère / Sœur', 'Collatéral', '15 932 €', '35 % puis 45 %'], ['Neveu / Nièce', 'Collatéral ord.', '7 967 €', '55 %'], ['Tiers (testament)', '—', '1 594 €', '60 %']];
+    } else {
+      texte = `Vos enfants <strong>${prenoms}</strong> héritent de la totalité à parts égales. Ils sont vos <strong>héritiers réservataires</strong>.<br><br>La quotité disponible est de <strong>${quotite}</strong>. Chaque enfant bénéficie d'un abattement de <strong>100 000 €</strong> renouvelable tous les 15 ans.`;
+      heritiers = enfants.map(e => [e + ' (enfant)', 'Enfant', '100 000 €', '5 % à 45 %']);
+      while (heritiers.length < 4) heritiers.push(['—', '—', '—', '—']);
+    }
+  }
+
+  const texteEl = document.getElementById('successoral-texte');
+  texteEl.style.cssText = '';
+  texteEl.innerHTML = texte + (alerte ? `<div class="alert-box">${alerte}</div>` : '');
+
+  document.getElementById('tbody-heritiers').innerHTML = heritiers.map(h =>
+    `<tr><td>${h[0]}</td><td>${h[1]}</td><td style="text-align:center">${h[2]}</td><td style="text-align:center">${h[3]}</td></tr>`
+  ).join('');
+}
+
+// ══════════════════════════════════════════════════════════
+// PRÉCONISATIONS
+// ══════════════════════════════════════════════════════════
+function buildPrecos() {
+  const container = document.getElementById('precos-container');
+  PRECOS_DISPO.forEach((p, i) => {
+    const div = document.createElement('div');
+    div.className = 'preco-section';
+    div.id = `ps-${p.id}`;
+    div.innerHTML = `
+      <div class="preco-header" onclick="togglePreco('${p.id}')">
+        <input type="checkbox" id="chk-${p.id}" onclick="event.stopPropagation()" onchange="onPrecoCheck('${p.id}')" style="accent-color:var(--tc);width:15px;height:15px;margin-right:4px">
+        <div class="preco-num">${i + 1}</div>
+        <div class="preco-name">${p.icon} ${p.nom}</div>
+        <span class="preco-toggle" id="toggle-${p.id}">▾</span>
+      </div>
+      <div class="preco-body" id="body-${p.id}">
+        <div class="preco-text-auto" id="preco-txt-${p.id}">${p.texte}</div>
+        <button class="fiche-edit-btn" onclick="editPrecoTexte('${p.id}')">✏ Modifier le texte</button>
+        <div class="fields-grid" style="margin-top:12px">
+          <div class="field-group"><label class="field-label">Objectif visé</label><input class="field-input" id="${p.id}-objectif" type="text"></div>
+          <div class="field-group"><label class="field-label">Versement initial</label><input class="field-input" id="${p.id}-init" type="text" placeholder="Ex. : 20 000 €"></div>
+          <div class="field-group"><label class="field-label">Versement mensuel</label><input class="field-input" id="${p.id}-mensuel" type="text" placeholder="Ex. : 200 €/mois"></div>
+          <div class="field-group"><label class="field-label">Durée / horizon</label><input class="field-input" id="${p.id}-duree" type="text"></div>
+          <div class="field-group"><label class="field-label">Capital / revenu estimé au terme</label><input class="field-input" id="${p.id}-terme" type="text"></div>
+          <div class="field-group"><label class="field-label">Économie fiscale estimée</label><input class="field-input" id="${p.id}-eco" type="text"></div>
+        </div>
+        <div class="narrative-block" style="margin-top:10px"><div class="nb-header">Observations</div><textarea id="${p.id}-obs" placeholder="Précisions, établissement recommandé, conditions particulières..."></textarea></div>
+      </div>`;
+    container.appendChild(div);
+  });
+}
+
+function editPrecoTexte(id) {
+  const el = document.getElementById(`preco-txt-${id}`);
+  const currentText = el.innerHTML.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '');
+  el.outerHTML = `<textarea id="preco-txt-edit-${id}" style="width:100%;min-height:120px;padding:10px;border:1px solid var(--or);border-radius:3px;font-size:12.5px;line-height:1.7;font-family:'Jost',sans-serif;outline:none;resize:vertical;margin-bottom:6px">${currentText}</textarea>
+  <div style="display:flex;gap:8px;margin-bottom:10px">
+    <button class="fiche-edit-btn" style="background:var(--tc);color:#fff;border-color:var(--tc)" onclick="savePrecoTexte('${id}')">✓ Enregistrer</button>
+    <button class="fiche-edit-btn" onclick="buildPrecos()">✕ Annuler</button>
+  </div>`;
+}
+
+function savePrecoTexte(id) {
+  const textarea = document.getElementById(`preco-txt-edit-${id}`);
+  if (!textarea) return;
+  const newText = textarea.value.replace(/\n/g, '<br>');
+  const idx = PRECOS_DISPO.findIndex(p => p.id === id);
+  if (idx >= 0) PRECOS_DISPO[idx].texte = newText;
+  try { localStorage.setItem('charlade_precos', JSON.stringify(PRECOS_DISPO)); } catch(e) {}
+  textarea.previousElementSibling && (textarea.previousElementSibling.innerHTML = newText);
+  buildPrecos();
+}
+
+function onPrecoCheck(id) {
+  const checked = document.getElementById(`chk-${id}`)?.checked;
+  document.getElementById(`ps-${id}`)?.classList.toggle('active-preco', checked);
+  if (checked) {
+    document.getElementById(`body-${id}`)?.classList.add('open');
+    document.getElementById(`toggle-${id}`)?.classList.add('open');
+  }
+}
+
+function togglePreco(id) {
+  const body = document.getElementById('body-' + id);
+  const toggle = document.getElementById('toggle-' + id);
+  const open = body?.classList.contains('open');
+  body?.classList.toggle('open', !open);
+  toggle?.classList.toggle('open', !open);
+}
+
+function addPrecoLibre() {
+  const container = document.getElementById('precos-container');
+  const id = 'plib-' + Date.now();
+  const div = document.createElement('div');
+  div.className = 'preco-section active-preco';
+  div.innerHTML = `
+    <div class="preco-header" onclick="togglePreco('${id}')">
+      <input type="checkbox" checked onclick="event.stopPropagation()" style="accent-color:var(--tc);width:15px;height:15px;margin-right:4px">
+      <div class="preco-num">+</div>
+      <div class="preco-name"><input type="text" placeholder="Nom de la préconisation" style="border:none;background:transparent;font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--tc);outline:none;width:260px"></div>
+      <span class="preco-toggle open" id="toggle-${id}">▾</span>
+    </div>
+    <div class="preco-body open" id="body-${id}">
+      <div class="fields-grid">
+        <div class="field-group"><label class="field-label">Objectif</label><input class="field-input" type="text"></div>
+        <div class="field-group"><label class="field-label">Versement initial</label><input class="field-input" type="text"></div>
+        <div class="field-group"><label class="field-label">Versement mensuel</label><input class="field-input" type="text"></div>
+        <div class="field-group"><label class="field-label">Durée</label><input class="field-input" type="text"></div>
+      </div>
+      <div class="narrative-block"><div class="nb-header">Description</div><textarea placeholder="Description de la préconisation..."></textarea></div>
+    </div>`;
+  container.appendChild(div);
+}
+
+// ══════════════════════════════════════════════════════════
+// GÉNÉRER TOUT
+// ══════════════════════════════════════════════════════════
+function genererTout() {
+  syncNom();
+  genererSuccessoral();
+  calcTout();
+  calcPatrimoine();
+  updateArbre();
+  updateColonnesPatrimoine();
+  if (!document.getElementById('cv-date').value)
+    document.getElementById('cv-date').value = new Date().toISOString().split('T')[0];
+  setSaveIndicator('Généré — ' + new Date().toLocaleTimeString('fr-FR'));
+}
+
+// ══════════════════════════════════════════════════════════
+// SAUVEGARDE / CHARGEMENT
+// ══════════════════════════════════════════════════════════
+function collectData() {
+  const data = {};
+  document.querySelectorAll('input,select,textarea').forEach(el => {
+    if (el.id) data[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+  });
+  data['__actifs_html__'] = document.getElementById('tbody-actifs').innerHTML;
+  data['__passifs_html__'] = document.getElementById('tbody-passifs').innerHTML;
+  data['__revenus_html__'] = document.getElementById('tbody-revenus').innerHTML;
+  data['__charges_html__'] = document.getElementById('tbody-charges').innerHTML;
+  data['__projets_html__'] = document.getElementById('projets-container').innerHTML;
+  data['__objectifs_html__'] = document.getElementById('objectifs-grid').innerHTML;
+  data['__fiches_actifs_html__'] = document.getElementById('fiches-actifs').innerHTML;
+  return data;
+}
+
+function sauvegarder() {
+  const prenom = v('cv-prenom') || v('s1-prenom') || 'client';
+  const nom = v('cv-nom') || v('s1-nom') || '';
+  const data = collectData();
+  const json = JSON.stringify({ version: '3.0', date: new Date().toISOString(), client: prenom + ' ' + nom, donnees: data }, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Etude_${(prenom + '_' + nom).replace(/[^a-zA-ZÀ-ÿ]/g, '_')}_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  setSaveIndicator('Enregistré — ' + new Date().toLocaleTimeString('fr-FR'));
+}
+
+function charger() {
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = evt => {
+      try {
+        const saved = JSON.parse(evt.target.result);
+        const d = saved.donnees;
+        ['__actifs_html__','__passifs_html__','__revenus_html__','__charges_html__','__projets_html__','__objectifs_html__','__fiches_actifs_html__'].forEach(k => {
+          const map = {
+            '__actifs_html__': 'tbody-actifs',
+            '__passifs_html__': 'tbody-passifs',
+            '__revenus_html__': 'tbody-revenus',
+            '__charges_html__': 'tbody-charges',
+            '__projets_html__': 'projets-container',
+            '__objectifs_html__': 'objectifs-grid',
+            '__fiches_actifs_html__': 'fiches-actifs',
+          };
+          if (d[k] && map[k]) document.getElementById(map[k]).innerHTML = d[k];
+        });
+        Object.entries(d).forEach(([id, val]) => {
+          if (id.startsWith('__')) return;
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (el.type === 'checkbox') el.checked = val;
+          else el.value = val;
+        });
+        onSituationChange();
+        onEnfantsChange();
+        genererTout();
+        setSaveIndicator('Dossier chargé : ' + (saved.client || 'inconnu'));
+      } catch(e) {
+        alert('Fichier invalide.');
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function nouveauDossier() {
+  if (!confirm('Créer un nouveau dossier ? Les données non enregistrées seront perdues.')) return;
+  document.querySelectorAll('input:not([type=checkbox]),textarea').forEach(el => { if (el.id) el.value = ''; });
+  document.querySelectorAll('input[type=checkbox]').forEach(el => el.checked = false);
+  document.querySelectorAll('select').forEach(el => el.selectedIndex = 0);
+  document.getElementById('tbody-actifs').innerHTML = '';
+  document.getElementById('tbody-passifs').innerHTML = '';
+  document.getElementById('tbody-revenus').innerHTML = '';
+  document.getElementById('tbody-charges').innerHTML = '';
+  document.getElementById('projets-container').innerHTML = '';
+  document.getElementById('fiches-actifs').innerHTML = '';
+  actifRowCount = 0; passifRowCount = 0; rvCount = 0; chCount = 0;
+  addDefaultRows();
+  onSituationChange();
+  document.getElementById('enfants-grid').style.display = 'none';
+  document.getElementById('enfants-grid').innerHTML = '';
+  document.getElementById('successoral-texte').innerHTML = 'Renseignez la section 1 puis cliquez sur ⚡ Générer.';
+  document.getElementById('successoral-texte').style.cssText = 'color:var(--text-light);font-style:italic';
+  document.getElementById('tbody-heritiers').innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-light);font-style:italic">Générez le bilan successoral pour remplir ce tableau.</td></tr>';
+  calcTout(); calcPatrimoine(); updateArbre();
+  setSaveIndicator('Nouveau dossier');
+  showSection('cover', document.querySelectorAll('.nav-item')[0]);
+}
+
+function setSaveIndicator(msg) { document.getElementById('save-indicator').textContent = msg; }
+
+// ══════════════════════════════════════════════════════════
+// EXPORT WORD — Page de garde B3
+// ══════════════════════════════════════════════════════════
+async function exporterWord() {
+  const btn = document.getElementById('btn-word');
+
+  // Vérifier que la librairie est chargée
+  if (typeof window.docx === 'undefined') {
+    // Tenter de charger dynamiquement
+    setSaveIndicator('Chargement de la librairie Word...');
+    btn.textContent = '⏳ Chargement...';
+    btn.disabled = true;
+    try {
+      await new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/docx@7.8.2/build/index.js';
+        s.onload = resolve;
+        s.onerror = () => reject(new Error('Impossible de charger la librairie. Vérifiez votre connexion internet.'));
+        document.head.appendChild(s);
+      });
+      await new Promise(r => setTimeout(r, 500)); // attendre init
+    } catch(e) {
+      alert(e.message);
+      btn.textContent = '📄 Exporter Word';
+      btn.disabled = false;
+      return;
+    }
+  }
+
+  if (typeof window.docx === 'undefined') {
+    alert('La librairie Word n\'a pas pu se charger. Vérifiez votre connexion internet et réessayez.');
+    btn.textContent = '📄 Exporter Word';
+    btn.disabled = false;
+    return;
+  }
+
+  btn.textContent = '⏳ Génération...';
+  btn.disabled = true;
+  try {
+    const {
+      Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+      Header, Footer, AlignmentType, BorderStyle, WidthType, ShadingType,
+      VerticalAlign, PageNumber, TabStopType, SectionType
+    } = window.docx;
+
+    const TC='A0522D', OR='C9A96E', BEIGE='F7F0E6', CREAM='FFFEF9';
+    const TEXT='2A2A2A', GRIS='8a7a6a', BORD='E0D5C5', TCDARK='7A3B1E';
+    const TBL=9026, C1=3200, C2=5826, CH=4513;
+
+    const b=(c=BORD)=>({style:BorderStyle.SINGLE,size:1,color:c});
+    const bs=(c=BORD)=>({top:b(c),bottom:b(c),left:b(c),right:b(c)});
+    const nb=()=>({style:BorderStyle.NIL,size:0,color:'FFFFFF'});
+    const nbs=()=>({top:nb(),bottom:nb(),left:nb(),right:nb()});
+    const sp=(after=100)=>new Paragraph({spacing:{before:0,after},children:[]});
+    const tv=(id)=>document.getElementById(id)?.value?.trim()||'';
+
+    // Config cabinet
+    const cabinet = CFG.cabinet || 'Charlade Conseil & Patrimoine';
+    const conseiller = CFG.conseiller || 'Coralie CHARLADE';
+    const cfgAdresse = [CFG.adresse, CFG.ville].filter(Boolean).join(' — ');
+    const cfgContact = [CFG.email, CFG.tel, CFG.site].filter(Boolean).join('  |  ');
+    const habilitations = CFG.habilitations || '';
+    const mentions = CFG.mentions || '';
+
+    const civ = tv('cv-civ'); const prenom = tv('cv-prenom')||tv('s1-prenom'); const nom = tv('cv-nom')||tv('s1-nom');
+    const clientFull = [civ, prenom, nom.toUpperCase()].filter(Boolean).join(' ') || 'Client';
+    const dateEtude = tv('cv-date') ? new Date(tv('cv-date')).toLocaleDateString('fr-FR') : new Date().toLocaleDateString('fr-FR');
+
+    // Helpers doc
+    const cell=(txt,w,shade=CREAM,bold=false,align=AlignmentType.LEFT)=>new TableCell({
+      shading:{fill:shade,type:ShadingType.CLEAR},borders:bs(BORD),
+      margins:{top:80,bottom:80,left:120,right:80},width:{size:w,type:WidthType.DXA},
+      children:[new Paragraph({alignment:align,children:[new TextRun({text:txt||'—',bold,size:20,font:'Garamond',color:TEXT})]})]
+    });
+    const hCell=(txt,w)=>new TableCell({
+      shading:{fill:TC,type:ShadingType.CLEAR},borders:bs(TC),
+      margins:{top:100,bottom:100,left:120,right:80},width:{size:w,type:WidthType.DXA},
+      verticalAlign:VerticalAlign.CENTER,
+      children:[new Paragraph({alignment:AlignmentType.CENTER,children:[new TextRun({text:txt,bold:true,size:18,color:CREAM,font:'Garamond'})]})]
+    });
+    const totCell=(txt,w)=>new TableCell({
+      shading:{fill:TC,type:ShadingType.CLEAR},borders:bs(TC),
+      margins:{top:100,bottom:100,left:120,right:80},width:{size:w,type:WidthType.DXA},
+      children:[new Paragraph({children:[new TextRun({text:txt,bold:true,size:20,color:CREAM,font:'Garamond'})]})]
+    });
+    const twoCol=(rows)=>new Table({
+      width:{size:TBL,type:WidthType.DXA},columnWidths:[C1,C2],
+      rows:rows.map((r,i)=>new TableRow({children:[
+        cell(r[0],C1,i%2===0?CREAM:BEIGE,true),
+        cell(r[1]||'—',C2,i%2===0?CREAM:BEIGE)
+      ]}))
+    });
+    const narratif=(titre,texte)=>{
+      if(!texte)return null;
+      return new Table({
+        width:{size:TBL,type:WidthType.DXA},columnWidths:[TBL],
+        rows:[
+          new TableRow({children:[new TableCell({
+            shading:{fill:BEIGE,type:ShadingType.CLEAR},
+            borders:{top:b(OR),bottom:b(OR),left:{style:BorderStyle.SINGLE,size:8,color:TC},right:b(OR)},
+            margins:{top:80,bottom:80,left:160,right:120},
+            children:[new Paragraph({children:[new TextRun({text:titre,bold:true,size:20,color:TC,font:'Garamond'})]})]
+          })]}),
+          new TableRow({children:[new TableCell({
+            shading:{fill:CREAM,type:ShadingType.CLEAR},
+            borders:{top:b(BORD),bottom:b(OR),left:{style:BorderStyle.SINGLE,size:8,color:TC},right:b(OR)},
+            margins:{top:120,bottom:120,left:160,right:120},
+            children:[new Paragraph({children:[new TextRun({text:texte,size:20,font:'Garamond',color:TEXT})]})]
+          })]})
+        ]
+      });
+    };
+
+    const sectionHdr=(num,titre)=>new Table({
+      width:{size:TBL,type:WidthType.DXA},columnWidths:[560,TBL-560],
+      rows:[new TableRow({children:[
+        new TableCell({shading:{fill:TC,type:ShadingType.CLEAR},borders:{top:nb(),bottom:{style:BorderStyle.SINGLE,size:6,color:OR},left:nb(),right:nb()},margins:{top:120,bottom:120,left:160,right:160},verticalAlign:VerticalAlign.CENTER,
+          children:[new Paragraph({alignment:AlignmentType.CENTER,children:[new TextRun({text:String(num),bold:true,size:28,color:CREAM,font:'Garamond'})]})]}),
+        new TableCell({shading:{fill:BEIGE,type:ShadingType.CLEAR},borders:{top:nb(),bottom:{style:BorderStyle.SINGLE,size:6,color:OR},left:nb(),right:nb()},margins:{top:120,bottom:120,left:200,right:120},verticalAlign:VerticalAlign.CENTER,
+          children:[new Paragraph({children:[new TextRun({text:titre.toUpperCase(),bold:true,size:26,color:TC,font:'Garamond',characterSpacing:60})]})]}),
+      ]})]
+    });
+
+    const subHdr=(txt)=>new Paragraph({
+      spacing:{before:220,after:80},
+      border:{bottom:{style:BorderStyle.SINGLE,size:4,color:OR,space:2}},
+      children:[new TextRun({text:txt,bold:true,size:22,color:TC,font:'Garamond'})]
+    });
+
+    // ── Header / Footer ───────────────────────────────────
+    const makeHeader=()=>new Header({children:[
+      new Table({width:{size:TBL,type:WidthType.DXA},columnWidths:[5200,3826],
+        rows:[new TableRow({children:[
+          new TableCell({borders:nbs(),margins:{top:0,bottom:0,left:0,right:0},children:[
+            new Paragraph({spacing:{after:40},children:[new TextRun({text:cabinet.toUpperCase(),bold:true,size:22,color:TC,font:'Garamond',characterSpacing:60})]}),
+            new Paragraph({children:[new TextRun({text:'Étude Patrimoniale — ',size:18,color:OR,italics:true,font:'Garamond'}),new TextRun({text:clientFull,size:18,color:GRIS,italics:true,font:'Garamond'})]}),
+          ]}),
+          new TableCell({borders:nbs(),margins:{top:0,bottom:0,left:0,right:0},verticalAlign:VerticalAlign.CENTER,children:[
+            new Paragraph({alignment:AlignmentType.RIGHT,children:[new TextRun({text:'Document confidentiel',size:16,color:GRIS,italics:true,font:'Garamond'})]}),
+          ]}),
+        ]})]
+      }),
+      new Paragraph({spacing:{before:80,after:0},border:{bottom:{style:BorderStyle.SINGLE,size:8,color:OR,space:4}},children:[]})
+    ]});
+
+    const makeFooter=()=>new Footer({children:[
+      new Paragraph({border:{top:{style:BorderStyle.SINGLE,size:3,color:BORD,space:4}},spacing:{before:80},
+        tabStops:[{type:TabStopType.CENTER,position:4513},{type:TabStopType.RIGHT,position:9026}],
+        children:[
+          new TextRun({text:cabinet,size:15,color:GRIS,font:'Garamond'}),
+          new TextRun({text:'\t',size:15}),
+          new TextRun({text:habilitations||'Conseil en Gestion de Patrimoine',size:15,color:GRIS,font:'Garamond'}),
+          new TextRun({text:'\t',size:15}),
+          new TextRun({children:[PageNumber.CURRENT],size:15,color:GRIS,font:'Garamond'}),
+        ]
+      }),
+      mentions ? new Paragraph({spacing:{before:40},children:[new TextRun({text:mentions,size:14,color:GRIS,italics:true,font:'Garamond'})]}) : new Paragraph({children:[]}),
+    ]});
+
+    // ══════════════════════════════════════════════════════
+    // PAGE DE GARDE B3 — barre latérale + corps
+    // ══════════════════════════════════════════════════════
+    // A4 = 11906 x 16838 DXA. Marges = 0 pour la cover.
+    // Barre gauche ~ 2000 DXA, corps ~ 9906 DXA
+
+    // A4 height = 16838 DXA
+    const PAGE_H = 16838;
+    const BAR_W = 1000;
+    const BODY_W = 11906 - BAR_W;
+
+    // Texte vertical dans la barre — lettres empilées
+    const barChars = (cabinet.toUpperCase() + '  ' + cabinet.toUpperCase()).split('').slice(0, 40).map(ch =>
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 0, after: 30 },
+        children: [new TextRun({ text: ch === ' ' ? ' ' : ch, size: 13, color: CREAM, font: 'Garamond' })]
+      })
+    );
+
+    const coverMainRow = new TableRow({
+      tableHeader: false,
+      height: { value: PAGE_H, rule: 'exact' },
+      children: [
+        // ── Barre latérale terracotta ──────────────────────
+        new TableCell({
+          shading: { fill: TC, type: ShadingType.CLEAR },
+          borders: {
+            top: { style: BorderStyle.NONE }, bottom: { style: BorderStyle.NONE },
+            left: { style: BorderStyle.NONE },
+            right: { style: BorderStyle.SINGLE, size: 10, color: OR }
+          },
+          width: { size: BAR_W, type: WidthType.DXA },
+          verticalAlign: VerticalAlign.BOTTOM,
+          margins: { top: 200, bottom: 500, left: 60, right: 60 },
+          children: barChars
+        }),
+
+        // ── Corps droit fond crème ─────────────────────────
+        new TableCell({
+          shading: { fill: CREAM, type: ShadingType.CLEAR },
+          borders: {
+            top: { style: BorderStyle.NONE }, bottom: { style: BorderStyle.NONE },
+            left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE }
+          },
+          width: { size: BODY_W, type: WidthType.DXA },
+          verticalAlign: VerticalAlign.TOP,
+          margins: { top: 0, bottom: 0, left: 700, right: 700 },
+          children: [
+            // Espace haut
+            new Paragraph({ spacing: { after: 800 }, children: [] }),
+
+            // Filet or court à gauche
+            new Paragraph({
+              spacing: { before: 0, after: 500 },
+              border: { bottom: { style: BorderStyle.SINGLE, size: 10, color: OR, space: 0 } },
+              indent: { right: 7200 },
+              children: []
+            }),
+
+            // Grand titre
+            new Paragraph({ spacing: { after: 0 }, children: [
+              new TextRun({ text: 'Étude', size: 96, color: TC, font: 'Garamond', bold: false })
+            ]}),
+            new Paragraph({ spacing: { after: 100 }, children: [
+              new TextRun({ text: 'Patrimoniale', size: 96, color: TC, font: 'Garamond', bold: false })
+            ]}),
+            new Paragraph({ spacing: { after: 900 }, children: [
+              new TextRun({ text: 'Analyse & Stratégie Personnalisées', size: 22, color: OR, italics: true, font: 'Garamond' })
+            ]}),
+
+            // Bloc client — bordure sur la cellule simulée avec paragraph borders
+            new Paragraph({
+              spacing: { after: 0 },
+              border: {
+                top: { style: BorderStyle.SINGLE, size: 4, color: BORD, space: 8 },
+                left: { style: BorderStyle.SINGLE, size: 4, color: BORD, space: 8 },
+                right: { style: BorderStyle.SINGLE, size: 4, color: BORD, space: 8 },
+              },
+              children: [new TextRun({ text: ' ', size: 10 })]
+            }),
+            new Paragraph({
+              spacing: { after: 80 },
+              border: {
+                left: { style: BorderStyle.SINGLE, size: 4, color: BORD, space: 8 },
+                right: { style: BorderStyle.SINGLE, size: 4, color: BORD, space: 8 },
+              },
+              indent: { left: 240, right: 240 },
+              children: [new TextRun({ text: 'À L\'ATTENTION DE', size: 16, color: GRIS, font: 'Garamond', characterSpacing: 160 })]
+            }),
+            new Paragraph({
+              spacing: { after: 160 },
+              border: {
+                left: { style: BorderStyle.SINGLE, size: 4, color: BORD, space: 8 },
+                right: { style: BorderStyle.SINGLE, size: 4, color: BORD, space: 8 },
+              },
+              indent: { left: 240, right: 240 },
+              children: [new TextRun({ text: clientFull, bold: true, size: 44, color: TEXT, font: 'Garamond' })]
+            }),
+            new Paragraph({
+              spacing: { after: 60 },
+              border: {
+                left: { style: BorderStyle.SINGLE, size: 4, color: BORD, space: 8 },
+                right: { style: BorderStyle.SINGLE, size: 4, color: BORD, space: 8 },
+              },
+              indent: { left: 240, right: 240 },
+              children: [new TextRun({ text: 'Étude réalisée au ' + dateEtude, size: 20, color: TEXT, font: 'Garamond' })]
+            }),
+            new Paragraph({
+              spacing: { after: 60 },
+              border: {
+                left: { style: BorderStyle.SINGLE, size: 4, color: BORD, space: 8 },
+                right: { style: BorderStyle.SINGLE, size: 4, color: BORD, space: 8 },
+              },
+              indent: { left: 240, right: 240 },
+              children: [new TextRun({ text: 'Conseillère : ' + conseiller, size: 20, color: TEXT, font: 'Garamond' })]
+            }),
+            cfgAdresse ? new Paragraph({
+              spacing: { after: 60 },
+              border: {
+                left: { style: BorderStyle.SINGLE, size: 4, color: BORD, space: 8 },
+                right: { style: BorderStyle.SINGLE, size: 4, color: BORD, space: 8 },
+              },
+              indent: { left: 240, right: 240 },
+              children: [new TextRun({ text: cfgAdresse, size: 18, color: GRIS, font: 'Garamond', italics: true })]
+            }) : new Paragraph({ children: [] }),
+            new Paragraph({
+              spacing: { after: 0 },
+              border: {
+                top: { style: BorderStyle.SINGLE, size: 3, color: BORD, space: 6 },
+                left: { style: BorderStyle.SINGLE, size: 4, color: BORD, space: 8 },
+                right: { style: BorderStyle.SINGLE, size: 4, color: BORD, space: 8 },
+              },
+              indent: { left: 240, right: 240 },
+              children: [new TextRun({ text: 'Document confidentiel', size: 18, color: GRIS, font: 'Garamond', italics: true })]
+            }),
+            new Paragraph({
+              spacing: { after: 0 },
+              border: {
+                bottom: { style: BorderStyle.SINGLE, size: 4, color: BORD, space: 8 },
+                left: { style: BorderStyle.SINGLE, size: 4, color: BORD, space: 8 },
+                right: { style: BorderStyle.SINGLE, size: 4, color: BORD, space: 8 },
+              },
+              children: [new TextRun({ text: ' ', size: 10 })]
+            }),
+          ]
+        })
+      ]
+    });
+
+    const coverTable = new Table({
+      width: { size: 11906, type: WidthType.DXA },
+      columnWidths: [BAR_W, BODY_W],
+      rows: [coverMainRow],
+    });
+
+    // Lettre d'introduction — page 2 de la garde
+    const introChildren = [
+      sp(300),
+      new Paragraph({spacing:{after:200},children:[new TextRun({text:'Madame, Monsieur,',size:22,font:'Garamond',color:TEXT})]}),
+      new Paragraph({spacing:{after:180},alignment:AlignmentType.JUSTIFIED,children:[new TextRun({text:'L\'étude qui vous est présentée a été établie sur la base des informations que vous avez eu la gentillesse de me confier. La précision et la fiabilité de ces informations conditionnent la validité de l\'analyse réalisée. J\'ai examiné votre situation patrimoniale actuelle ainsi que son évolution probable, en intégrant les motivations personnelles que vous avez exprimées.',size:22,font:'Garamond',color:TEXT})]}),
+      new Paragraph({spacing:{after:180},alignment:AlignmentType.JUSTIFIED,children:[new TextRun({text:'Ma démarche consiste à prendre en compte deux dimensions, l\'une quantitative, l\'autre qualitative, pour vous aider à organiser et à gérer au mieux votre patrimoine. La relation de confiance qui nous unit me permettra d\'actualiser cette démarche pour chaque changement qui interviendrait dans votre situation.',size:22,font:'Garamond',color:TEXT})]}),
+      new Paragraph({spacing:{after:180},alignment:AlignmentType.JUSTIFIED,children:[new TextRun({text:'À cette fin, mes compétences patrimoniales et fiscales sont mises à votre disposition afin de vous orienter vers le meilleur choix en matière de constitution, d\'organisation et de transmission de patrimoine, et de vous soumettre des préconisations respectant l\'équilibre des différentes composantes de votre patrimoine.',size:22,font:'Garamond',color:TEXT})]}),
+      new Paragraph({spacing:{after:300},alignment:AlignmentType.JUSTIFIED,children:[new TextRun({text:'Je reste en permanence à votre entière disposition pour vous accompagner dans votre réflexion.',size:22,font:'Garamond',color:TEXT})]}),
+      new Paragraph({spacing:{after:60},children:[new TextRun({text:conseiller,bold:true,size:24,color:TC,font:'Garamond'})]}),
+      new Paragraph({children:[new TextRun({text:cabinet,size:20,color:GRIS,italics:true,font:'Garamond'})]}),
+    ];
+
+    // ══════════════════════════════════════════════════════
+    // CORPS DU DOCUMENT
+    // ══════════════════════════════════════════════════════
+    const children = [];
+
+    // ─ Section 1 ─────────────────────────────────────────
+    children.push(sectionHdr(1, 'Situation Personnelle & Familiale'));
+    children.push(sp(120));
+
+    const sit = tv('s1-situation');
+    const hasCj = ['marie','pacse','concubin'].includes(sit);
+    const sitRows = [
+      ['Civilité', tv('s1-civ')||tv('cv-civ')],['Nom', tv('s1-nom')||tv('cv-nom')],
+      ['Prénom', tv('s1-prenom')||tv('cv-prenom')],
+      ['Date de naissance', tv('s1-ddn')?new Date(tv('s1-ddn')).toLocaleDateString('fr-FR'):''],
+      ['Nationalité', tv('s1-nat')],['Résidence fiscale', tv('s1-resfiscale')],
+      ['Profession', tv('s1-pro')],['Email', tv('s1-email')],['Téléphone', tv('s1-tel')],
+      ['Adresse', [tv('s1-adresse'),tv('s1-adresse2'),tv('s1-cp'),tv('s1-ville'),tv('s1-pays')].filter(Boolean).join(', ')],
+    ].filter(r=>r[1]);
+    if(sitRows.length) children.push(twoCol(sitRows));
+
+    const famRows=[['Situation maritale',sit]];
+    if(tv('s1-regime')) famRows.push(['Régime matrimonial',tv('s1-regime')]);
+    if(hasCj && tv('s1-cj-prenom')) famRows.push(['Conjoint / Partenaire',[tv('s1-cj-civ'),tv('s1-cj-prenom'),tv('s1-cj-nom').toUpperCase()].filter(Boolean).join(' ')]);
+    famRows.push(['Nombre d\'enfants', tv('s1-nb-enfants')]);
+    for(let i=1;i<=4;i++){const e=tv(`s1-e${i}`);if(e)famRows.push([`Enfant ${i}`,e]);}
+    if(tv('s1-charge')) famRows.push(['Personnes à charge',tv('s1-charge')]);
+    if(tv('s1-pere')||tv('s1-mere')) {
+      if(tv('s1-pere')) famRows.push(['Père',tv('s1-pere')]);
+      if(tv('s1-mere')) famRows.push(['Mère',tv('s1-mere')]);
+    }
+    if(tv('s1-fratrie')) famRows.push(['Frères & sœurs',tv('s1-fratrie')]);
+    children.push(sp(120));
+    children.push(twoCol(famRows));
+    const n1=narratif('Observations',tv('s1-obs'));
+    if(n1){children.push(sp(100));children.push(n1);}
+
+    // ─ Section 2 ─────────────────────────────────────────
+    children.push(new Paragraph({pageBreakBefore:true,children:[]}));
+    children.push(sectionHdr(2,'Revenus, Charges & Capacité d\'Action'));
+    children.push(sp(120));
+
+    const revenus=[];
+    document.querySelectorAll('#tbody-revenus tr').forEach(tr=>{
+      const inputs=tr.querySelectorAll('input');
+      const label=inputs[0]?.value?.trim();
+      const tit=inputs[1]?.value?.trim();
+      const val=inputs[2]?.value?.trim();
+      const loc=inputs[3]?.checked;
+      if(label&&val&&parseFloat(val)>0) revenus.push([label,tit||'',val,loc?'Oui':'']);
+    });
+    if(revenus.length){
+      children.push(subHdr('Revenus annuels nets'));
+      children.push(new Table({width:{size:TBL,type:WidthType.DXA},columnWidths:[3400,1800,2300,1526],
+        rows:[
+          new TableRow({children:[hCell('Source',3400),hCell('Titulaire',1800),hCell('Montant annuel',2300),hCell('Locatif ?',1526)]}),
+          ...revenus.map((r,i)=>new TableRow({children:[cell(r[0],3400,i%2?BEIGE:CREAM),cell(r[1],1800,i%2?BEIGE:CREAM),cell(Number(r[2]).toLocaleString('fr-FR')+' €',2300,i%2?BEIGE:CREAM,false,AlignmentType.RIGHT),cell(r[3],1526,i%2?BEIGE:CREAM,false,AlignmentType.CENTER)]})),
+          new TableRow({children:[totCell('TOTAL REVENUS',3400+1800),totCell(document.getElementById('total-revenus')?.textContent||'—',2300),totCell('',1526)]})
+        ]
+      }));
+    }
+
+    const charges=[];
+    document.querySelectorAll('#tbody-charges tr').forEach(tr=>{
+      const inputs=tr.querySelectorAll('input');
+      const label=inputs[0]?.value?.trim();
+      const val=inputs[1]?.value?.trim();
+      if(label&&val&&parseFloat(val)>0) charges.push([label,val]);
+    });
+    if(charges.length){
+      children.push(sp(120));
+      children.push(subHdr('Charges annuelles'));
+      children.push(new Table({width:{size:TBL,type:WidthType.DXA},columnWidths:[7000,2026],
+        rows:[
+          new TableRow({children:[hCell('Poste',7000),hCell('Montant annuel',2026)]}),
+          ...charges.map((r,i)=>new TableRow({children:[cell(r[0],7000,i%2?BEIGE:CREAM),cell(Number(r[1]).toLocaleString('fr-FR')+' €',2026,i%2?BEIGE:CREAM,false,AlignmentType.RIGHT)]})),
+          new TableRow({children:[totCell('TOTAL CHARGES',7000),totCell(document.getElementById('total-charges')?.textContent||'—',2026)]})
+        ]
+      }));
+    }
+
+    children.push(sp(120));
+    const rev2Rows=[
+      ['Capacité d\'épargne annuelle', document.getElementById('kpi-epargne')?.textContent||'—'],
+      ['Capacité d\'emprunt résiduelle / mois', document.getElementById('kpi-cap-emprunt')?.textContent||'—'],
+      ['TMI', tv('s2-tmi')],['RFR (N-1)', tv('s2-rfr')],['Nombre de parts', tv('s2-parts')],
+      ['IR payé (N-1)', tv('s2-ir')],['IFI', tv('s2-ifi')],
+    ].filter(r=>r[1]);
+    if(rev2Rows.length) children.push(twoCol(rev2Rows));
+    const n2=narratif('Observations',tv('s2-obs'));
+    if(n2){children.push(sp(100));children.push(n2);}
+
+    // ─ Section 3 ─────────────────────────────────────────
+    children.push(new Paragraph({pageBreakBefore:true,children:[]}));
+    children.push(sectionHdr(3,'Bilan Patrimonial'));
+    children.push(sp(120));
+
+    const actifs=[];
+    document.querySelectorAll('#tbody-actifs tr').forEach(tr=>{
+      const typeEl=tr.querySelector('select');
+      const cl=parseFloat(tr.querySelector('[id^="av-cl-"]')?.value)||0;
+      const cj=parseFloat(tr.querySelector('[id^="av-cj-"]')?.value)||0;
+      const com=parseFloat(tr.querySelector('[id^="av-com-"]')?.value)||0;
+      const det=tr.querySelector('[id^="adet-"]')?.value||'';
+      const rem=tr.querySelector('[id^="arem-"]')?.value||'';
+      if(typeEl&&(cl+cj+com)>0) actifs.push([typeEl.value,cl,cj,com,det,rem]);
+    });
+    if(actifs.length){
+      const thCl=document.getElementById('th-cl')?.textContent||'Client';
+      const thCj=document.getElementById('th-cj')?.textContent||'Conjoint';
+      const thCom=document.getElementById('th-com')?.textContent||'Commun';
+      children.push(subHdr('Actifs'));
+      children.push(new Table({width:{size:TBL,type:WidthType.DXA},columnWidths:[2400,1200,1200,1200,900,2126],
+        rows:[
+          new TableRow({children:[hCell('Type',2400),hCell(thCl,1200),hCell(thCj,1200),hCell(thCom,1200),hCell('Det.',900),hCell('Remarques',2126)]}),
+          ...actifs.map((r,i)=>new TableRow({children:[
+            cell(r[0],2400,i%2?BEIGE:CREAM),
+            cell(r[1]?r[1].toLocaleString('fr-FR')+' €':'—',1200,i%2?BEIGE:CREAM,false,AlignmentType.RIGHT),
+            cell(r[2]?r[2].toLocaleString('fr-FR')+' €':'—',1200,i%2?BEIGE:CREAM,false,AlignmentType.RIGHT),
+            cell(r[3]?r[3].toLocaleString('fr-FR')+' €':'—',1200,i%2?BEIGE:CREAM,false,AlignmentType.RIGHT),
+            cell(r[4],900,i%2?BEIGE:CREAM),cell(r[5],2126,i%2?BEIGE:CREAM)
+          ]})),
+          new TableRow({children:[totCell('TOTAL ACTIF',2400),totCell(document.getElementById('tot-actif-cl')?.textContent||'',1200),totCell(document.getElementById('tot-actif-cj')?.textContent||'',1200),totCell(document.getElementById('tot-actif-com')?.textContent||'',1200),totCell('',900),totCell(document.getElementById('tot-actif')?.textContent||'',2126)]})
+        ]
+      }));
+    }
+
+    const passifs=[];
+    document.querySelectorAll('#tbody-passifs tr').forEach(tr=>{
+      const lab=tr.querySelector('[id^="plab-"]')?.value||'';
+      const tit=tr.querySelector('[id^="ptit-"]')?.value||'';
+      const ech=parseFloat(tr.querySelector('[id^="pech-"]')?.value)||0;
+      const crd=parseFloat(tr.querySelector('[id^="pcrd-"]')?.value)||0;
+      const dt=tr.querySelector('[id^="pdate-"]')?.value||'';
+      if(lab&&crd>0) passifs.push([lab,tit,ech,crd,dt]);
+    });
+    if(passifs.length){
+      children.push(sp(120));
+      children.push(subHdr('Passifs'));
+      children.push(new Table({width:{size:TBL,type:WidthType.DXA},columnWidths:[2800,1400,1400,1600,1826],
+        rows:[
+          new TableRow({children:[hCell('Désignation',2800),hCell('Titulaire',1400),hCell('Échéance/an',1400),hCell('Capital restant dû',1600),hCell('Échéance',1826)]}),
+          ...passifs.map((r,i)=>new TableRow({children:[
+            cell(r[0],2800,i%2?BEIGE:CREAM),cell(r[1],1400,i%2?BEIGE:CREAM),
+            cell(r[2]?r[2].toLocaleString('fr-FR')+' €':'—',1400,i%2?BEIGE:CREAM,false,AlignmentType.RIGHT),
+            cell(r[3]?r[3].toLocaleString('fr-FR')+' €':'—',1600,i%2?BEIGE:CREAM,false,AlignmentType.RIGHT),
+            cell(r[4],1826,i%2?BEIGE:CREAM)
+          ]})),
+          new TableRow({children:[totCell('TOTAL PASSIF',2800+1400+1400),totCell(document.getElementById('tot-passif')?.textContent||'',1600),totCell('',1826)]})
+        ]
+      }));
+    }
+
+    children.push(sp(120));
+    children.push(new Table({width:{size:TBL,type:WidthType.DXA},columnWidths:[C1,C2],
+      rows:[new TableRow({children:[
+        totCell('PATRIMOINE NET',C1),
+        new TableCell({shading:{fill:OR,type:ShadingType.CLEAR},borders:bs(OR),margins:{top:100,bottom:100,left:160,right:120},width:{size:C2,type:WidthType.DXA},
+          children:[new Paragraph({children:[new TextRun({text:document.getElementById('pn-value')?.textContent||'—',bold:true,size:28,color:CREAM,font:'Garamond'})]})]})
+      ]})]
+    }));
+    const n3=narratif('Observations',tv('s3-obs'));
+    if(n3){children.push(sp(100));children.push(n3);}
+
+    // ─ Section 4 ─────────────────────────────────────────
+    children.push(new Paragraph({pageBreakBefore:true,children:[]}));
+    children.push(sectionHdr(4,'Objectifs & Projets de Vie'));
+    children.push(sp(120));
+    const profilRows=[
+      ['Horizon de placement',tv('s4-horizon')],['Profil de risque',tv('s4-risque')],
+      ['Expérience',tv('s4-exp')],['Âge de départ souhaité',tv('s4-age-ret')],
+      ['Revenus souhaités à la retraite',tv('s4-rev-ret')],['Retraite estimée',tv('s4-ret-estime')],
+      ['Déficit à combler',tv('s4-deficit')],
+    ].filter(r=>r[1]);
+    if(profilRows.length) children.push(twoCol(profilRows));
+
+    const objLabels=[];
+    document.querySelectorAll('#objectifs-grid input[type=checkbox]:checked').forEach(cb=>{
+      const lbl=cb.closest('.option-row')?.querySelector('.option-label')?.textContent?.trim();
+      if(lbl) objLabels.push(lbl);
+    });
+    if(objLabels.length){
+      children.push(sp(120));
+      children.push(subHdr('Projets identifiés'));
+      objLabels.forEach(lbl=>children.push(new Paragraph({spacing:{before:60,after:60},children:[new TextRun({text:'✓  '+lbl,size:20,font:'Garamond',color:TC})]})));
+    }
+
+    // Projets de vie
+    const projets=[];
+    document.querySelectorAll('#projets-container .projet-card').forEach(card=>{
+      const inputs=card.querySelectorAll('input,select');
+      const p={label:inputs[0]?.value||'',montant:inputs[1]?.value||'',horizon:inputs[2]?.value||'',financement:inputs[3]?.value||''};
+      if(p.label) projets.push(p);
+    });
+    if(projets.length){
+      children.push(sp(120));
+      children.push(subHdr('Projets de vie'));
+      children.push(new Table({width:{size:TBL,type:WidthType.DXA},columnWidths:[2800,1600,1600,3026],
+        rows:[
+          new TableRow({children:[hCell('Projet',2800),hCell('Montant',1600),hCell('Horizon',1600),hCell('Financement',3026)]}),
+          ...projets.map((p,i)=>new TableRow({children:[cell(p.label,2800,i%2?BEIGE:CREAM),cell(p.montant,1600,i%2?BEIGE:CREAM),cell(p.horizon,1600,i%2?BEIGE:CREAM),cell(p.financement,3026,i%2?BEIGE:CREAM)]}))
+        ]
+      }));
+    }
+    const n4=narratif('Observations',tv('s4-obs'));
+    if(n4){children.push(sp(100));children.push(n4);}
+
+    // ─ Section 5 ─────────────────────────────────────────
+    children.push(new Paragraph({pageBreakBefore:true,children:[]}));
+    children.push(sectionHdr(5,'Bilan Successoral'));
+    children.push(sp(120));
+    const succTexte=document.getElementById('successoral-texte')?.innerText||'';
+    if(succTexte&&!succTexte.includes('Renseignez')){
+      const succLines=succTexte.split('\n').filter(l=>l.trim());
+      children.push(new Table({width:{size:TBL,type:WidthType.DXA},columnWidths:[TBL],
+        rows:[new TableRow({children:[new TableCell({
+          shading:{fill:CREAM,type:ShadingType.CLEAR},
+          borders:{top:b(OR),bottom:b(OR),left:{style:BorderStyle.SINGLE,size:12,color:TC},right:b(OR)},
+          margins:{top:140,bottom:140,left:200,right:160},
+          children:succLines.map(l=>new Paragraph({spacing:{after:80},children:[new TextRun({text:l,size:20,font:'Garamond',color:TEXT})]}))
+        })]})]
+      }));
+    }
+    const hRows=[];
+    document.querySelectorAll('#tbody-heritiers tr').forEach(tr=>{
+      const tds=tr.querySelectorAll('td');
+      if(tds.length===4&&tds[0].textContent.trim()!=='—') hRows.push([...tds].map(td=>td.textContent.trim()));
+    });
+    if(hRows.length&&hRows[0][0]!=='Générez le bilan successoral'){
+      children.push(sp(120));
+      children.push(subHdr('Tableau fiscal'));
+      children.push(new Table({width:{size:TBL,type:WidthType.DXA},columnWidths:[3000,1800,2000,2226],
+        rows:[
+          new TableRow({children:[hCell('Héritier',3000),hCell('Lien',1800),hCell('Abattement',2000),hCell('Taux',2226)]}),
+          ...hRows.map((r,i)=>new TableRow({children:[cell(r[0],3000,i%2?BEIGE:CREAM),cell(r[1],1800,i%2?BEIGE:CREAM),cell(r[2],2000,i%2?BEIGE:CREAM,false,AlignmentType.CENTER),cell(r[3],2226,i%2?BEIGE:CREAM,false,AlignmentType.CENTER)]}))
+        ]
+      }));
+    }
+    const succOpts=[];
+    ['suc-testament','suc-av','suc-donation','suc-demembrement','suc-mandat','suc-sci'].forEach(id=>{
+      if(document.getElementById(id)?.checked){
+        const lbl=document.querySelector('#'+id)?.closest('.option-row')?.querySelector('.option-label')?.textContent?.trim();
+        if(lbl) succOpts.push(lbl);
+      }
+    });
+    if(succOpts.length){
+      children.push(sp(120));
+      children.push(subHdr('Options recommandées'));
+      succOpts.forEach(o=>children.push(new Paragraph({spacing:{before:60,after:60},children:[new TextRun({text:'✓  '+o,size:20,font:'Garamond',color:TC})]})));
+    }
+    const n5=narratif('Observations',tv('s5-obs'));
+    if(n5){children.push(sp(100));children.push(n5);}
+
+    // ─ Section 6 ─────────────────────────────────────────
+    children.push(new Paragraph({pageBreakBefore:true,children:[]}));
+    children.push(sectionHdr(6,'Stratégie & Préconisations'));
+    children.push(sp(120));
+    const nSynth=narratif('Synthèse de la situation',tv('s6-synthese'));
+    if(nSynth){children.push(nSynth);children.push(sp(120));}
+
+    PRECOS_DISPO.forEach((p,idx)=>{
+      if(!document.getElementById(`chk-${p.id}`)?.checked) return;
+      const init=tv(`${p.id}-init`), mensuel=tv(`${p.id}-mensuel`);
+      const objectif=tv(`${p.id}-objectif`), terme=tv(`${p.id}-terme`);
+      const eco=tv(`${p.id}-eco`), obs=tv(`${p.id}-obs`);
+      children.push(new Paragraph({spacing:{before:200,after:80},children:[new TextRun({text:`${idx+1}. ${p.nom}`,bold:true,size:24,color:TC,font:'Garamond'})]}));
+      const pRows=[
+        objectif?['Objectif',objectif]:null,init?['Versement initial',init]:null,
+        mensuel?['Versement mensuel',mensuel]:null,terme?['Capital / revenu estimé',terme]:null,
+        eco?['Économie fiscale estimée',eco]:null,
+      ].filter(Boolean);
+      if(pRows.length) children.push(twoCol(pRows));
+      const np=narratif('Observations',obs);
+      if(np) children.push(np);
+      children.push(sp(80));
+    });
+    const nGlob=narratif('Observations stratégiques',tv('s6-obs'));
+    if(nGlob){children.push(sp(100));children.push(nGlob);}
+
+    // ─ Section 7 — Synthèse ──────────────────────────────
+    const hasSynthese = tv('syn-ct-avoirs')||tv('syn-mt-avoirs')||tv('syn-lt-avoirs')||tv('syn-ct-precos')||tv('syn-mt-precos')||tv('syn-lt-precos');
+    if(hasSynthese){
+      children.push(new Paragraph({pageBreakBefore:true,children:[]}));
+      children.push(sectionHdr(7,'Tableau de Synthèse'));
+      children.push(sp(120));
+      children.push(new Table({width:{size:TBL,type:WidthType.DXA},columnWidths:[1600,2400,2400,2626],
+        rows:[
+          new TableRow({children:[hCell('Horizon',1600),hCell('Avoirs actuels',2400),hCell('Projets / Objectifs',2400),hCell('Préconisations',2626)]}),
+          ...[['Court terme','syn-ct-avoirs','syn-ct-projets','syn-ct-precos'],
+              ['Moyen terme','syn-mt-avoirs','syn-mt-projets','syn-mt-precos'],
+              ['Long terme','syn-lt-avoirs','syn-lt-projets','syn-lt-precos']
+          ].map((r,i)=>new TableRow({children:[
+            cell(r[0],1600,i%2?BEIGE:CREAM,true),
+            cell(tv(r[1]),2400,i%2?BEIGE:CREAM),
+            cell(tv(r[2]),2400,i%2?BEIGE:CREAM),
+            cell(tv(r[3]),2626,i%2?BEIGE:CREAM),
+          ]}))
+        ]
+      }));
+      const nConc=narratif('Conclusion & suites à donner',tv('s7-conclusion'));
+      if(nConc){children.push(sp(100));children.push(nConc);}
+    }
+
+    // ─ Pied de page mentions ─────────────────────────────
+    if(mentions||habilitations){
+      children.push(sp(200));
+      children.push(new Paragraph({
+        border:{top:{style:BorderStyle.SINGLE,size:3,color:BORD,space:4}},
+        spacing:{before:80},
+        children:[new TextRun({text:[cabinet,habilitations,cfgAdresse].filter(Boolean).join('  —  '),size:16,color:GRIS,italics:true,font:'Garamond'})]
+      }));
+    }
+
+    // ── Génération finale ─────────────────────────────────
+    const doc = new Document({
+      styles:{default:{document:{run:{font:'Garamond',size:22,color:TEXT}}}},
+      sections:[
+        // Section 1 : Page de garde B3 pleine page (sans header/footer, marges 0)
+        {
+          properties:{type:SectionType.NEXT_PAGE,page:{size:{width:11906,height:16838},margin:{top:0,right:0,bottom:0,left:0}}},
+          children:[coverTable]
+        },
+        // Section 2 : Lettre d'introduction (avec marges standard, sans header/footer)
+        {
+          properties:{type:SectionType.NEXT_PAGE,page:{size:{width:11906,height:16838},margin:{top:1800,right:1440,bottom:1440,left:1440}}},
+          children:introChildren
+        },
+        // Section 3 : Corps du document (avec header/footer)
+        {
+          properties:{page:{size:{width:11906,height:16838},margin:{top:1200,right:1200,bottom:1200,left:1200}}},
+          headers:{default:makeHeader()},
+          footers:{default:makeFooter()},
+          children
+        }
+      ]
+    });
+
+    const buffer = await Packer.toBlob(doc);
+    const url = URL.createObjectURL(buffer);
+    const a = document.createElement('a');
+    const nomFichier = (prenom + '_' + nom).replace(/[^a-zA-ZÀ-ÿ]/g, '_') || 'client';
+    a.href = url;
+    a.download = `Etude_Patrimoniale_${nomFichier}_${new Date().toISOString().slice(0,10)}.docx`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setSaveIndicator('Word exporté — ' + new Date().toLocaleTimeString('fr-FR'));
+
+  } catch(err) {
+    console.error(err);
+    alert('Erreur lors de la génération Word : ' + err.message);
+  } finally {
+    btn.textContent = '📄 Exporter Word';
+    btn.disabled = false;
+  }
+}
+</script>
+</body>
+</html>
